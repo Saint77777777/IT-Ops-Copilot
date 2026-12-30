@@ -297,7 +297,7 @@ def main():
     print("[6/7] 创建 Agent 应用")
     app_payload = {
         "name": app_name,
-        "app_mode": "agent-chat",
+        "mode": "agent-chat",
         "icon_type": "emoji",
         "icon": "🤖",
         "description": "企业 IT 智能运维助手（模拟数据演示）",
