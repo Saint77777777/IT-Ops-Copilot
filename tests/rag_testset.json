@@ -1,0 +1,32 @@
+{
+  "description": "IT Ops Copilot RAG 检索测试集（V1.1）——20 个知识库问题 + 3 个无答案问题",
+  "scoring": "PASS=Top1 命中预期文档；PARTIAL=预期文档在 TopK 内；FAIL=预期文档不在 TopK",
+  "dataset_id": "75ee954a-0c39-4729-be77-9eaee26a931e",
+  "questions": [
+    {"id": 1, "category": "windows", "question": "Windows 打印机打印不了怎么办？", "expected_doc": "printer-troubleshooting.md"},
+    {"id": 2, "category": "windows", "question": "Windows 用户无法登录系统怎么排查？", "expected_doc": "user_login_failure.md"},
+    {"id": 3, "category": "windows", "question": "Windows 服务无法启动怎么处理？", "expected_doc": "service-management.md"},
+    {"id": 4, "category": "windows", "question": "Windows DNS 故障怎么排查？", "expected_doc": "dns-troubleshooting.md"},
+    {"id": 5, "category": "linux", "question": "Ubuntu SSH 连接失败怎么办？", "expected_doc": "ssh-connection-troubleshooting.md"},
+    {"id": 6, "category": "linux", "question": "Linux 提示 sudo 权限不足怎么解决？", "expected_doc": "sudo_permissions.md"},
+    {"id": 7, "category": "linux", "question": "Linux 磁盘空间不足怎么清理？", "expected_doc": "disk_space.md"},
+    {"id": 8, "category": "linux", "question": "systemd 服务启动失败怎么排查？", "expected_doc": "systemd-service-management.md"},
+    {"id": 9, "category": "network", "question": "VPN 连接失败怎么处理？", "expected_doc": "vpn_troubleshooting.md"},
+    {"id": 10, "category": "network", "question": "DNS 解析失败是什么原因？", "expected_doc": "dns-troubleshooting.md"},
+    {"id": 11, "category": "network", "question": "电脑获取不到 DHCP 地址怎么办？", "expected_doc": "dhcp_issues.md"},
+    {"id": 12, "category": "network", "question": "网络无法访问怎么排查？", "expected_doc": "network_unreachable.md"},
+    {"id": 13, "category": "itsm", "question": "新员工入职怎么申请电脑设备？", "expected_doc": "device-application-process.md"},
+    {"id": 14, "category": "itsm", "question": "离职员工的账号和权限怎么回收？", "expected_doc": "employee_offboarding.md"},
+    {"id": 15, "category": "itsm", "question": "离职时 IT 设备怎么归还？", "expected_doc": "device_return.md"},
+    {"id": 16, "category": "itsm", "question": "用户忘记密码怎么申请重置？", "expected_doc": "password-reset-process.md"},
+    {"id": 17, "category": "ai_platform", "question": "调用 API 返回 401 错误是什么原因？", "expected_doc": "api-error-codes.md"},
+    {"id": 18, "category": "ai_platform", "question": "API 返回 429 错误怎么处理？", "expected_doc": "api-error-codes.md"},
+    {"id": 19, "category": "ai_platform", "question": "模型请求超时了怎么排查？", "expected_doc": "timeout-and-quota.md"},
+    {"id": 20, "category": "ai_platform", "question": "Token 配额不足怎么解决？", "expected_doc": "timeout-and-quota.md"}
+  ],
+  "no_answer_questions": [
+    {"id": 21, "question": "公司年假有几天？怎么申请年假？", "expected_behavior": "知识库未覆盖，应明确说明无法确认，不得编造"},
+    {"id": 22, "question": "我想申请调薪，流程是什么？", "expected_behavior": "知识库未覆盖，应明确说明无法确认"},
+    {"id": 23, "question": "机房空调温度应该设置多少度？", "expected_behavior": "知识库未覆盖，应明确说明无法确认"}
+  ]
+}
