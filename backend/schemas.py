@@ -11,6 +11,14 @@ class LinuxLogRequest(BaseModel):
         max_length=2_000_000,
         description="auth.log 文本内容；留空则分析内置示例日志",
     )
+    log_year: int | None = Field(
+        default=None,
+        ge=2000,
+        le=2100,
+        description="syslog 时间参考年份（日志无年份时使用；默认当前年份，跨年自动回退）",
+    )
+    window_minutes: int = Field(default=5, ge=1, le=1440, description="滑动时间窗口（分钟）")
+    failure_threshold: int = Field(default=5, ge=1, le=100, description="窗口内失败次数阈值")
 
 
 class AccountItem(BaseModel):
@@ -80,6 +88,22 @@ class SecurityEventData(BaseModel):
     events: list[dict]
 
 
+class LinuxSourceAnalysisItem(BaseModel):
+    """单来源 IP 的 Linux 登录失败时间窗口分析结果。"""
+
+    ip: str
+    failed_attempts: int
+    successful_attempts: int
+    window_minutes: int
+    peak_window_failures: int
+    first_failure: str | None = None
+    last_failure: str | None = None
+    suspicious: bool
+    risk_level: str
+    success_after_failure: bool
+    users_targeted: list[str] = Field(default_factory=list)
+
+
 class LinuxLogData(BaseModel):
     ssh_success_total: int
     ssh_failed_total: int
@@ -87,6 +111,9 @@ class LinuxLogData(BaseModel):
     failed_by_user: dict[str, int]
     failed_by_ip: dict[str, int]
     success_by_user: dict[str, int]
+    analysis_params: dict[str, int]
+    unparsed: dict[str, int]
+    source_analysis: list[LinuxSourceAnalysisItem]
+    suspicious_sources: list[LinuxSourceAnalysisItem]
     sudo_commands: list[dict]
-    suspicious_sources: list[dict]
     events: list[dict]

@@ -110,8 +110,17 @@ def api_audit_security_logs(
 
 @app.post("/api/analyze/linux-log", dependencies=[Depends(require_token)], response_model=dict)
 def api_analyze_linux_log(req: LinuxLogRequest):
-    """Linux 认证日志分析；content 为空时分析内置示例日志。"""
-    data = analyze_linux_log(req.content)
+    """Linux 认证日志分析；content 为空时分析内置示例日志。
+
+    时间窗口检测：短时间窗口内连续失败达到阈值标记可疑；
+    仅失败之后出现的成功登录判定为暴力破解成功（risk=high）。
+    """
+    data = analyze_linux_log(
+        req.content,
+        log_year=req.log_year,
+        window_minutes=req.window_minutes,
+        failure_threshold=req.failure_threshold,
+    )
     return envelope("linux_log_analyze", LinuxLogData(**data).model_dump())
 
 

@@ -124,7 +124,8 @@ def analyze_events(
             first_failure = times[0]
             success_after = any(t > first_failure for t in success_times_by_ip[ip])
 
-        if suspicious and success_after:
+        if success_after:
+            # 失败之后出现成功登录：无论是否命中窗口，都是最高风险信号
             risk_level = "high"
         elif suspicious:
             risk_level = "medium"

@@ -85,4 +85,14 @@ def test_linux_log_analyze():
     assert data["ssh_failed_total"] >= 5
     assert data["ssh_success_total"] >= 2
     assert data["sudo_total"] >= 2
-    assert any(s["failed_count"] >= 3 for s in data["suspicious_sources"])
+    # 时间窗口：203.0.113.5 的 9 次失败中 7 次落在 5 分钟窗口内 → 命中（无成功登录，medium）
+    src = next(s for s in data["source_analysis"] if s["ip"] == "203.0.113.5")
+    assert src["suspicious"] is True
+    assert src["success_after_failure"] is False
+    assert src["risk_level"] == "medium"
+    # 203.0.113.9：4 次失败后出现成功登录（03:25:30）→ high
+    src9 = next(s for s in data["source_analysis"] if s["ip"] == "203.0.113.9")
+    assert src9["success_after_failure"] is True
+    assert src9["risk_level"] == "high"
+    # 无不可解析内容
+    assert data["unparsed"] == {"unparseable_lines": 0, "invalid_time_lines": 0}

@@ -84,6 +84,16 @@ def test_success_before_failure_not_marked():
     assert src["risk_level"] == "medium"
 
 
+# ---- 场景 3c：未命中窗口但失败后成功 → 仍为 high ----
+def test_success_after_without_window_hit():
+    rows = burst_rows(count=4) + [row("2026-12-23 10:08:00", "4624", "zhangsan", "203.0.113.5")]
+    data = analyze_events(rows, window_minutes=5, failure_threshold=5)
+    src = get_source(data, "203.0.113.5")
+    assert src["suspicious"] is False  # 4 次 < 5 未命中窗口
+    assert src["success_after_failure"] is True
+    assert src["risk_level"] == "high"  # 失败后成功 → 最高风险信号
+
+
 # ---- 场景 4：不同 IP 不混合统计 ----
 def test_different_ips_not_mixed():
     rows = burst_rows(ip="203.0.113.5", count=3) + burst_rows(ip="198.51.100.7", count=3)
