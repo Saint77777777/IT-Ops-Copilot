@@ -43,7 +43,7 @@
   <td>{% if a.enabled %}启用{% else %}禁用{% endif %}</td>
   <td>{{ a.department }}</td>
   <td>{{ a.last_logon if a.last_logon else "从未登录" }}</td>
-  <td>{{ a.days_inactive if a.days_inactive is not None else "—" }}</td>
+  <td>{{ a.days_inactive if a.days_inactive is not none else "—" }}</td>
 </tr>
 {% endfor %}
 </table>
