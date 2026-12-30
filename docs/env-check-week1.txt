@@ -1,0 +1,23 @@
+==============================================================================
+IT Ops Copilot — 开发环境自检报告
+生成时间：2026-12-30T09:37:35+08:00
+==============================================================================
+[PASS]  python             Python 3.12.3（要求 >= 3.11）
+[PASS]  os                 Linux 6.18.58.1-microsoft-standard-WSL2 (x86_64)
+[PASS]  wsl                当前运行在 WSL 内
+[PASS]  memory             总内存 15.5 GB，可自托管 Dify + FastAPI
+[PASS]  disk               用户目录剩余 953 GB（Dify 约需 20 GB）
+[WARN]  pkg:fastapi        未安装（第 2 周安装即可）
+[WARN]  pkg:pydantic       未安装（第 2 周安装即可）
+[WARN]  pkg:uvicorn        未安装（第 2 周安装即可）
+[WARN]  pkg:httpx          未安装（第 2 周安装即可）
+[PASS]  pkg:jinja2         已安装
+[WARN]  pkg:multipart      未安装（第 3 周安装即可（pip 包名 python-multipart））
+[PASS]  cmd:git            git version 2.43.0
+[PASS]  cmd:docker         Docker version 29.10.2, build 57d3ebd
+[PASS]  net:github         HTTP 200
+[PASS]  net:pypi           HTTP 200
+==============================================================================
+结论：可以开始第 1 周任务（5 项提醒见上）。
+建议动作：
+  - 第 2 周再执行 pip install -r requirements.txt（现在无需安装）
