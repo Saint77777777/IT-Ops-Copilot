@@ -48,10 +48,29 @@ def test_privileged_audit_filter_high():
 
 def test_security_log_summary():
     data = analyze_security_logs()
-    assert data["total_events"] >= 15
+    assert data["total_events"] >= 20
     assert data["event_summary"].get("4625", 0) >= 5
     assert any(ip.startswith("203.0.113.") for ip in data["failed_logins_by_ip"])
-    assert data["suspicious_sources"], "应存在失败 >= 3 次的可疑来源"
+    # 时间窗口默认 5 分钟 / 5 次：样本中 14:01-14:04 的爆破段应命中
+    assert data["suspicious_sources"], "应存在时间窗口命中的可疑来源"
+    top = data["suspicious_sources"][0]
+    assert top["ip"].startswith("203.0.113.")
+    assert top["suspicious"] is True
+    assert top["peak_window_failures"] >= 5
+    # 样本中同 IP 失败段之后（14:08）出现成功登录 → high
+    assert top["success_after_failure"] is True
+    assert top["risk_level"] == "high"
+
+
+def test_security_log_window_params():
+    data = analyze_security_logs(window_minutes=5, failure_threshold=5)
+    assert data["analysis_params"] == {"window_minutes": 5, "failure_threshold": 5}
+    # 阈值提高后不再有可疑来源
+    strict = analyze_security_logs(failure_threshold=10)
+    assert strict["suspicious_sources"] == []
+    # 放宽到 3 次时，09:00-09:02 的 2 次仍不足，但主爆破段依旧命中
+    loose = analyze_security_logs(failure_threshold=3)
+    assert any(s["ip"] == "203.0.113.5" for s in loose["suspicious_sources"])
 
 
 def test_security_log_filter():

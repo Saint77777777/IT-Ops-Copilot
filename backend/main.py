@@ -94,9 +94,17 @@ def api_audit_security_logs(
     ),
     target_user: str = Query("", max_length=64, description="按目标账号过滤"),
     limit: int = Query(100, ge=1, le=500, description="返回事件明细上限"),
+    window_minutes: int = Query(5, ge=1, le=1440, description="滑动时间窗口（分钟）"),
+    failure_threshold: int = Query(5, ge=1, le=100, description="窗口内失败次数阈值"),
 ):
-    """Windows 安全日志分析（登录成功/失败、账号变更事件）。"""
-    data = analyze_security_logs(event_id=event_id, target_user=target_user, limit=limit)
+    """Windows 安全日志分析（时间窗口检测：短时连续失败才标记可疑）。"""
+    data = analyze_security_logs(
+        event_id=event_id,
+        target_user=target_user,
+        limit=limit,
+        window_minutes=window_minutes,
+        failure_threshold=failure_threshold,
+    )
     return envelope("security_log_audit", SecurityEventData(**data).model_dump())
 
 

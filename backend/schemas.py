@@ -53,12 +53,30 @@ class PrivilegedAuditData(BaseModel):
     accounts: list[PrivilegedItem]
 
 
+class SourceAnalysisItem(BaseModel):
+    """单来源 IP 的登录失败时间窗口分析结果。"""
+
+    ip: str
+    failure_count: int
+    window_minutes: int
+    peak_window_failures: int
+    first_failure: str | None = None
+    last_failure: str | None = None
+    suspicious: bool
+    risk_level: str
+    success_after_failure: bool
+    users_targeted: list[str] = Field(default_factory=list)
+
+
 class SecurityEventData(BaseModel):
     total_events: int
     event_summary: dict[str, int]
     failed_logins_by_user: dict[str, int]
     failed_logins_by_ip: dict[str, int]
-    suspicious_sources: list[dict]
+    analysis_params: dict[str, int]
+    unparsed: dict[str, int]
+    source_analysis: list[SourceAnalysisItem]
+    suspicious_sources: list[SourceAnalysisItem]
     events: list[dict]
 
 
