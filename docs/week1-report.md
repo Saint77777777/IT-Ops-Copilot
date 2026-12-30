@@ -38,26 +38,35 @@
 | 2 | `local_sandbox` 容器反复重启 | `DIFY_AGENT_LOCAL_SANDBOX_AUTH_TOKEN` 为空 | `openssl rand -hex 32` 生成并写入 `.env`，`docker compose up -d` 重建 |
 | 3 | 控制台 API 间歇 502 | (a) 首次启动数据库迁移需 1–2 分钟；(b) WSL 空闲关机把容器带走 | (a) 等待就绪；(b) 见问题 4 |
 | 4 | **WSL 虚拟机反复尝试关机，容器随之停止** | WSL 在无活跃客户端会话时按空闲超时终止实例（`InitTerminateInstanceInternal`），运行中的容器不能阻止 | 启动常驻会话 `wsl.exe -d Ubuntu-24.04 sleep infinity`；并放置启动项 `wsl-keepalive.vbs`（登录时隐藏运行）保证长期在线 |
-| 5 | 管理员登录 API 返回 "Invalid encrypted data" | 新版 Dify 登录接口对密码做加密处理，纯 curl 明文请求不兼容（网页端正常） | 账号已创建成功（setup 返回 success）；用浏览器登录即可，待网页端验证 |
+| 5 | 管理员登录 API 返回 "Invalid encrypted data" | 新版 Dify 登录接口对密码做 Base64 编码，纯 curl 明文请求不兼容 | 按 base64(密码) 重新请求，返回 200 + access_token cookie，**凭据已验证** |
+| 6 | SiliconFlow 凭据保存失败（401 Token is invalid） | 用户提供的 Key 被硅基流动官方 API 判定无效（直连 /v1/user/info 复现） | 待用户重新生成/复制 Key；DeepSeek Key 已验证可用 |
 
-## 三、待用户完成（阻塞 Day 3 / Day 6）
+## 三、Day 3 完成项（2026-12-30）
 
-1. **DeepSeek API Key**（对话模型）：注册 https://platform.deepseek.com 并充值，
-   在 Dify → 设置 → 模型供应商中配置；
-2. **Embedding 模型 Key**（知识库向量化必需，DeepSeek 不提供 embedding）：
-   推荐注册 SiliconFlow（https://siliconflow.cn），使用免费的 `BAAI/bge-m3`；
-3. 用浏览器打开 http://localhost 登录 Dify（账号见
-   `C:\Users\xuhua\.it-ops-copilot\dify-admin.txt`），**首次登录后修改密码**。
+1. **DeepSeek 模型供应商配置成功**（Key 已验证，可用模型：`deepseek-flash` / `deepseek-v4-pro`）；
+2. 默认 LLM 设置为 `deepseek-flash`；
+3. 安装模型插件：`langgenius/deepseek` 0.0.29、`langgenius/siliconflow` 0.0.66（Dify 1.x 供应商为插件形态，需从 Marketplace 安装）；
+4. 创建 Agent 应用「IT Ops Copilot」（app_id `4fedce24-b648-4380-8ba6-b660b23008a5`，agent-chat 模式，FunctionCall 策略）；
+5. 写入系统提示词（说明书 7.1 的八条工作原则 + 数据边界要求）；
+6. **对话冒烟测试通过**：提问"Ubuntu SSH 连不上怎么办"，模型返回结构化排查思路（网络层→服务层→认证层→日志），并诚实说明知识库检索工具尚未就绪。
 
-## 四、下一步（第 1 周剩余）
+## 四、待用户完成（阻塞 Day 6 知识库导入）
 
-- Day 3：配置 DeepSeek + embedding 模型，创建「IT Ops Copilot」应用，对话冒烟测试；
-- Day 6：导入 10 篇文档到 Dify 知识库，10 个测试问题验证命中率 ≥ 8/10，
-  记录到 `docs/rag-test-record.md`；
+1. **重新提供有效的 SiliconFlow Key**：登录 https://cloud.siliconflow.cn → API 密钥 →
+   新建/复制（当前这个被官方判定无效）。知识库向量化（embedding）必需，
+   DeepSeek 不提供 embedding API；
+2. 浏览器登录 http://localhost 修改管理员密码（账号见
+   `C:\Users\xuhua\.it-ops-copilot\dify-admin.txt`）。
+
+## 五、下一步（第 1 周剩余）
+
+- Day 6：配置 SiliconFlow embedding（BAAI/bge-m3）→ 导入 10 篇文档到知识库 →
+  10 个测试问题验证命中率 ≥ 8/10，记录到 `docs/rag-test-record.md`；
 - Day 7：周总结更新本报告。
 
-## 五、证据
+## 六、证据
 
 - 环境自检输出：docs/env-check-week1.txt
 - 容器状态与验证命令：`~/.it-ops-copilot/dify_check.sh`
-- 提交记录：c38d080（第 0 步）→ 7fe5be2（环境自检）→ 5ce325b（知识文档）
+- 对话冒烟测试：agent-chat 流式接口返回完整排查方案（含模型 reasoning）
+- 提交记录：c38d080（第 0 步）→ 7fe5be2（环境自检）→ 5ce325b（知识文档）→ cb888a3（周报）
