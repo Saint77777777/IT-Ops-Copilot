@@ -119,7 +119,7 @@
       "post": {
         "operationId": "analyze_linux_log",
         "summary": "Linux 认证日志分析：SSH 登录成功/失败、sudo 使用、可疑来源",
-        "description": "分析 auth.log 格式的 Linux 认证日志（不传 content 则分析内置示例日志）。统计 SSH 成功/失败次数、失败来源 IP 与账号、sudo 命令，识别『同一 IP 多次失败后成功』的可疑模式。用于分析 Linux SSH 日志。",
+        "description": "分析 auth.log 格式的 Linux 认证日志（不传 content 则分析内置示例日志；日志轮转可拼接多个文件内容传入）。支持 syslog 与 ISO 两种时间格式。对每个来源 IP 做滑动时间窗口分析：短时间窗口内连续失败达到阈值标记可疑；只有按时间排序后失败之后出现的成功登录才判定为 success_after_failure（暴力破解成功，risk_level=high）。source_analysis 包含所有来源分析，suspicious_sources 仅含命中的可疑来源。unparsed 单独统计不可解析行与无效时间行。用于分析 Linux SSH 日志。",
         "requestBody": {
           "required": false,
           "content": {
@@ -130,6 +130,20 @@
                   "content": {
                     "type": "string",
                     "description": "auth.log 日志文本；留空则分析内置示例日志"
+                  },
+                  "log_year": {
+                    "type": "integer",
+                    "description": "syslog 时间参考年份（日志无年份时使用；默认当前年份，跨年自动回退一年）"
+                  },
+                  "window_minutes": {
+                    "type": "integer",
+                    "default": 5,
+                    "description": "滑动时间窗口（分钟）"
+                  },
+                  "failure_threshold": {
+                    "type": "integer",
+                    "default": 5,
+                    "description": "窗口内失败次数阈值"
                   }
                 }
               }
@@ -137,7 +151,7 @@
           }
         },
         "responses": {
-          "200": {"description": "Linux 日志分析结果"}
+          "200": {"description": "Linux 日志分析结果（含来源时间窗口分析）"}
         }
       }
     },

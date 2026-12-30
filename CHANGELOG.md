@@ -4,36 +4,41 @@
 
 ## [1.1.0] - 2026-12-30
 
-V1.1 第一阶段：Windows 安全日志时间窗口检测（核心逻辑修复）。
+V1.1 第一、二阶段：日志分析时间逻辑修复（Windows 时间窗口 + Linux 时间排序）。
 
 ### 修改
 
-- `backend/tools/security_log.py` 重写可疑来源检测：
-  - 新增滑动时间窗口检测（默认 5 分钟内连续失败 ≥ 5 次才标记可疑），
-    替代原先「累计失败 ≥ 3 次」的无时间判定；
-  - 新增 `analysis_params` / `unparsed`（无来源 IP、无效时间单独计数）/
-    `source_analysis`（逐 IP 完整分析）/ `suspicious_sources`（仅可疑项）；
-  - 风险分级：high（窗口命中且失败后成功登录）/ medium（窗口命中）/
-    low（累计失败 ≥ 3 但未命中窗口）/ none；
-  - 核心逻辑拆为纯函数 `analyze_events(rows, ...)`，便于用合成数据测试；
-  - 失败时间线按 IP 分组排序后用双指针滑窗统计，不同 IP 不混合。
-- `backend/main.py`：`/api/audit/security-logs` 新增 `window_minutes`、
-  `failure_threshold` 查询参数（Pydantic 校验范围）；
-- `backend/schemas.py`：新增 `SourceAnalysisItem` 响应模型；
-- `data/sample_events.csv`：爆破段时间加密到 3 分钟内（默认参数可命中），
-  并新增失败后成功登录事件（演示 high 风险）；
+- `backend/tools/linux_log_analyzer.py` 重写（时间排序版）：
+  - **时序判定**：按时间排序后，只有失败之后出现的成功登录才判定为
+    success_after_failure（此前只看同 IP 是否出现过成功，无时序）；
+  - 时间解析：支持 syslog（无年份，log_year 参数 + 跨年自动回退一年）与 ISO 格式；
+  - IP 正则支持 IPv6（原 `[\d.]+` 不匹配 IPv6）；
+  - 滑动时间窗口检测（与 Windows 一致，默认 5 分钟 / 5 次）；
+  - unparseable_lines（非事件行）与 invalid_time_lines（事件行但时间无效）分类计数；
+  - source_analysis 逐 IP 输出 failed_attempts / successful_attempts / peak_window_failures /
+    first_failure / last_failure / risk_level / success_after_failure / users_targeted。
+- `backend/tools/security_log.py`：风险分级语义与 Linux 统一
+  （high=失败后成功 > medium=窗口命中 > low=累计≥3 > none）；
+- `backend/main.py` / `backend/schemas.py`：linux-log 接口新增
+  log_year / window_minutes / failure_threshold 参数与响应模型；
 - `dify/it-ops-tools-openapi.json`：同步新参数与判定说明，已更新 Dify 工具。
+
+### 修改（第一阶段，前次提交）
+
+- `backend/tools/security_log.py`：滑动时间窗口检测替代累计计数判定，
+  新增 analysis_params / unparsed / source_analysis / suspicious_sources 字段；
+- `data/sample_events.csv`：爆破段时间加密到 3 分钟内，新增失败后成功事件。
 
 ### 新增
 
-- `backend/tests/test_security_window.py`：11 项时间窗口专项测试
-  （窗口命中 / 分散失败不告警 / 失败后成功 / 成功在失败前不误判 /
-  不同 IP 隔离 / 无来源 IP / 时间缺失 / IPv6 / 空日志 / 滑窗边界）。
+- `backend/tests/test_security_window.py`：12 项 Windows 时间窗口专项测试；
+- `backend/tests/test_linux_time_order.py`：12 项 Linux 时间排序专项测试。
 
 ### 测试
 
-- 29 项自动化测试全部通过（原 18 + 新增 11）；
-- 7 项真实服务冒烟通过；Dify 端到端回归通过。
+- 41 项自动化测试全部通过（原 18 + 新增 23）；
+- 7 项真实服务冒烟通过；Dify 端到端回归通过；
+- 详见 docs/v11-test-record.md。
 
 ## [1.0.0] - 2026-12-30
 
