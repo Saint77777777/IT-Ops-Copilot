@@ -16,10 +16,11 @@ def test_log_and_read(tmp_path, monkeypatch):
     assert records[0]["request_id"] == "req-002"  # 新→旧
     assert records[0]["status"] == "error"
     assert records[0]["error"] == "FileNotFoundError"
+    assert records[0]["param_keys"] == ["content_provided"]
     assert records[1]["result_count"] == 8
+    assert records[1]["param_keys"] == ["limit", "status"]
     # 参数只记录键名，不记录值
-    assert records[1]["param_keys"] == ["content_provided"]
-    assert "content" not in str(records)
+    assert "all" not in str(records) and "50" not in str(records)
 
 
 def test_log_file_real(tmp_path, monkeypatch):
