@@ -188,6 +188,8 @@ def analyze_security_logs(
     rows = read_csv(DATA_DIR / "sample_events.csv")
     return analyze_events(
         rows,
+        event_id=event_id,
+        target_user=target_user,
         window_minutes=window_minutes,
         failure_threshold=failure_threshold,
         limit=limit,
