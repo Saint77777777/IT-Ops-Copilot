@@ -71,8 +71,8 @@
     "/api/audit/security-logs": {
       "get": {
         "operationId": "audit_security_logs",
-        "summary": "Windows 安全日志分析：登录成功/失败与账号变更事件统计",
-        "description": "统计 4624 登录成功、4625 登录失败、4720/4722/4725/4726 账号变更事件，聚合失败来源 IP 与账号，识别可疑来源（失败≥3次）。用于回答『最近登录失败多吗』『有没有可疑登录』。",
+        "summary": "Windows 安全日志分析：时间窗口检测登录暴力破解",
+        "description": "统计 4624 登录成功、4625 登录失败、4720/4722/4725/4726 账号变更事件。对每个来源 IP 做滑动时间窗口分析：只有短时间窗口内连续失败达到阈值才标记为可疑（suspicious=true），分散的零星失败不告警；若失败后出现成功登录则 risk_level=high。source_analysis 包含所有来源的详细分析，suspicious_sources 仅包含命中的可疑来源。用于回答『最近登录失败多吗』『有没有可疑登录』。",
         "parameters": [
           {
             "name": "event_id",
@@ -94,10 +94,24 @@
             "required": false,
             "description": "返回事件明细上限",
             "schema": {"type": "integer", "default": 100, "minimum": 1, "maximum": 500}
+          },
+          {
+            "name": "window_minutes",
+            "in": "query",
+            "required": false,
+            "description": "滑动时间窗口长度（分钟），默认 5 分钟",
+            "schema": {"type": "integer", "default": 5, "minimum": 1, "maximum": 1440}
+          },
+          {
+            "name": "failure_threshold",
+            "in": "query",
+            "required": false,
+            "description": "窗口内失败次数阈值，默认 5 次标记可疑",
+            "schema": {"type": "integer", "default": 5, "minimum": 1, "maximum": 100}
           }
         ],
         "responses": {
-          "200": {"description": "安全日志统计与事件明细"}
+          "200": {"description": "安全日志统计、来源时间窗口分析与事件明细"}
         }
       }
     },

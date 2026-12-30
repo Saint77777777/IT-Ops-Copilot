@@ -1,0 +1,62 @@
+# V1.1 测试记录 — Windows 安全日志时间窗口检测
+
+| 项 | 内容 |
+|---|---|
+| 日期 | 2026-12-30 |
+| 任务 | V1.1 第一阶段：时间窗口检测逻辑修复 |
+| 结论 | 29 项自动化测试 + 7 项冒烟 + Dify 端到端回归，全部通过 |
+
+## 一、测试执行
+
+```bash
+.venv/bin/python -m pytest backend/tests/ -q   # 29 passed
+bash scripts/test_api.sh                        # 7/7 PASS
+```
+
+## 二、时间窗口专项测试（test_security_window.py，11 项）
+
+| # | 测试场景 | 输入 | 预期 | 实际 | 结果 |
+|---|---|---|---|---|---|
+| 1 | 5 分钟内失败 5 次 | 同 IP 10:00:00–10:03:00 五次失败 | suspicious=true, peak=5, risk=medium | 与预期一致 | PASS |
+| 2 | 24 小时分散失败 3 次 | 三天各一次失败 | suspicious=false, risk=low, suspicious_sources=[] | 与预期一致 | PASS |
+| 3 | 失败后成功登录 | 5 次失败 + 8 分钟后成功 | success_after_failure=true, risk=high | 与预期一致 | PASS |
+| 3b | 成功发生在失败之前 | 1 次成功 + 5 次失败 | success_after_failure=false, risk=medium | 与预期一致 | PASS |
+| 4 | 不同 IP 不混合 | 两个 IP 各 3 次失败 | 均不 suspicious，peak 各自统计 | 与预期一致 | PASS |
+| 5 | 无来源 IP | ip 为 "-" 与空 | missing_source_ip=2，不进入窗口分析 | 与预期一致 | PASS |
+| 6 | 时间字段缺失 | 空时间 + 非法时间 | invalid_time=2，有效时间正常统计 | 与预期一致 | PASS |
+| 7 | IPv6 来源 | 2001:db8::5 五次失败 | 正常分组并标记可疑 | 与预期一致 | PASS |
+| 8 | 空日志 | 空行列表 | total_events=0，不崩溃 | 与预期一致 | PASS |
+| 9 | 滑窗边界 | 恰好 60 秒 | 窗口内/外判定正确 | 与预期一致 | PASS |
+| 10 | 样本回归 | sample_events.csv | 爆破段命中 high（含失败后成功） | 与预期一致 | PASS |
+
+## 三、真实 API 验证（systemd 服务重启后）
+
+```
+GET /api/audit/security-logs                      # 默认 5min/5次
+→ 203.0.113.5: failures=8 peak=5 suspicious=True risk=high success_after=True
+→ 203.0.113.9: failures=1 peak=1 suspicious=False risk=none
+
+GET /api/audit/security-logs?failure_threshold=10 # 阈值上调
+→ suspicious: []（不误报）
+
+GET /api/audit/security-logs?window_minutes=60&failure_threshold=3
+→ suspicious: [('203.0.113.5', 5, 'high')]
+
+GET /api/audit/security-logs?event_id=4625        # 过滤回归
+→ 仅返回 4625 事件
+```
+
+## 四、修复的真实问题
+
+| # | 原问题 | 修复后行为 |
+|---|---|---|
+| 1 | 累计失败 ≥3 即可疑，无时间概念（4 天内 8 次也告警） | 仅短窗口连续失败达阈值才告警；分散失败只记 low |
+| 2 | 不区分失败与成功的先后 | 成功在失败之后才置 success_after_failure（risk=high） |
+| 3 | 无来源 IP / 无效时间混入统计 | unparsed 单独计数，不参与窗口分析 |
+| 4 | IPv6 未验证 | 专项测试覆盖，按字符串分组正常工作 |
+
+## 五、备注
+
+- 样本数据 `data/sample_events.csv` 爆破段时间加密（14:01:11–14:04:05，5 次 / 3 分钟），
+  并新增 14:08:00 的成功登录事件，使默认参数可演示完整风险判定；
+- Dify 工具 Schema 已同步（window_minutes / failure_threshold 参数与判定说明）。
