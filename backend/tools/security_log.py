@@ -42,6 +42,8 @@ def _peak_window_failures(
 
 def analyze_events(
     rows: list[dict[str, str]],
+    event_id: str = "all",
+    target_user: str = "",
     window_minutes: int = 5,
     failure_threshold: int = 5,
     limit: int = 100,
@@ -50,6 +52,8 @@ def analyze_events(
 
     Args:
         rows: CSV 解析后的事件行
+        event_id: 事件 ID 过滤（仅作用于返回的事件明细列表）
+        target_user: 按目标账号过滤（仅作用于返回的事件明细列表）
         window_minutes: 滑动时间窗口长度（分钟）
         failure_threshold: 窗口内失败次数阈值，达到即标记可疑
         limit: 返回事件明细上限
