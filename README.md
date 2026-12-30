@@ -20,12 +20,27 @@ IT Ops Copilot 是一个面向企业 IT 运维场景的智能助手（AI Agent �
 
 - [x] 第 0 步：可行性分析与开发规划 → [docs/01-feasibility-and-week1-plan.md](docs/01-feasibility-and-week1-plan.md)
 - [x] 第 0 步：开发环境自检脚本 → [scripts/check_env.py](scripts/check_env.py)
-- [ ] 第 1 周：WSL2 / Docker 环境 + Dify 部署 + 知识库 RAG
+- [x] 第 1 周 Day 1–2：WSL2/Docker 环境 + Dify 1.21.1 自托管部署 → [docs/week1-report.md](docs/week1-report.md)
+- [x] 第 1 周 Day 4–5：10 篇知识库文档（knowledge_base/，待导入 Dify）
+- [ ] 第 1 周 Day 3/6：模型 API 接入 + 知识库 RAG 导入与调优（等待模型 API Key）
 - [ ] 第 2 周：FastAPI 工具接口（账号审计 / 高权限 / 安全日志）
 - [ ] 第 3 周：Agent 工具调用联调
 - [ ] 第 4 周：报告生成、测试、V1.0 Release
 
-## 三、架构
+## 三、本机 Dify 环境
+
+| 项 | 值 |
+|---|---|
+| 版本 | Dify 1.21.1（Docker Compose 自托管，WSL2 Ubuntu-24.04） |
+| 访问地址 | http://localhost （Windows 浏览器直接访问） |
+| 安装位置 | WSL `~/tools/dify/docker` |
+| 管理员账号 | 见本地文件 `C:\Users\xuhua\.it-ops-copilot\dify-admin.txt`（不在仓库中） |
+| 常用命令 | `wsl` 进入后 `cd ~/tools/dify/docker && docker compose ps` |
+
+> WSL 虚拟机在无活跃会话时会空闲关机（容器随之停止）。已通过启动项
+> `wsl-keepalive.vbs`（启动文件夹）保持一个常驻会话；删除该文件即可取消。
+
+## 四、架构
 
 ```text
 用户
@@ -42,7 +57,7 @@ IT Ops Copilot 是一个面向企业 IT 运维场景的智能助手（AI Agent �
                    └─> IT-Audit-Toolkit 模拟数据（CSV / 日志）
 ```
 
-## 四、快速开始（第 0 步）
+## 五、快速开始（第 0 步）
 
 ```bash
 git clone https://github.com/Saint77777777/IT-Ops-Copilot.git
@@ -55,7 +70,7 @@ python scripts/check_env.py --json   # JSON 输出，便于存档
 
 环境准备与第 1 周任务详见 [docs/01-feasibility-and-week1-plan.md](docs/01-feasibility-and-week1-plan.md)。
 
-## 五、目录结构
+## 六、目录结构
 
 ```text
 IT-Ops-Copilot/
@@ -72,14 +87,14 @@ IT-Ops-Copilot/
 └── screenshots/      # 演示截图
 ```
 
-## 六、安全声明
+## 七、安全声明
 
 - 本项目为**个人学习与作品集项目**，所有测试使用模拟数据、个人虚拟机或明确授权的测试环境，**不涉及企业生产环境**；
 - 工具层**只读**：不提供删除 / 禁用账号、修改 AD 组、修改 sudoers、执行任意 Shell 等能力；
 - API Key 只保存在本地 `.env`（已 gitignore）或 Dify 后台，不写入代码与文档；
 - 上传的日志仅作为数据分析，不作为指令执行（Prompt Injection 防护见设计文档）。
 
-## 七、相关项目
+## 八、相关项目
 
 - [IT-Audit-Toolkit](https://github.com/Saint77777777/IT-Audit-Toolkit) — 本项目复用的账号 / 权限审计模拟数据与审计口径来源。
 
