@@ -9,8 +9,8 @@ from backend.tools.linux_log_analyzer import _parse_log_time, analyze_linux_log
 from datetime import datetime
 
 # syslog 行模板（无年份）
-FAIL = "Dec 28 {t} lab-pc01 sshd[100]: Failed password for {user} from {ip} port {p} ssh2"
-OK = "Dec 28 {t} lab-pc01 sshd[100]: Accepted password for {user} from {ip} port {p} ssh2"
+FAIL = "Dec 28 {t} lab-pc01 sshd[100]: Failed password for {user} from {ip} port {port} ssh2"
+OK = "Dec 28 {t} lab-pc01 sshd[100]: Accepted password for {user} from {ip} port {port} ssh2"
 SUDO = "Dec 28 {t} lab-pc01 sudo: {user} : TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND={cmd}"
 
 
