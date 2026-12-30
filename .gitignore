@@ -1,0 +1,28 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ===== 环境变量与密钥（严禁提交）=====
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# ===== 运行时报告（以 report_ 开头的为运行产物；示例报告可提交）=====
+reports/report_*
+
+# ===== 工具调用日志（运行产物）=====
+logs/
+
+# ===== IDE / 操作系统 =====
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ===== 私有数据（真实/未脱敏数据放这里，禁止提交）=====
+data/private/
