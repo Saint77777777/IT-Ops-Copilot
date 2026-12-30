@@ -1,6 +1,33 @@
 # 部署指南
 
-三种部署方式按场景选择：本地开发、Docker 单容器、生产参考。
+三种部署方式按场景选择：**全新电脑一键部署**、本地开发、Docker 单容器、生产参考。
+
+## 〇、全新电脑一键部署（推荐）
+
+在一台全新的 WSL2 Ubuntu 24.04 上从零搭建整套系统（Dify + Ollama + FastAPI + Agent 配置）：
+
+```bash
+git clone https://github.com/Saint77777777/IT-Ops-Copilot.git
+cd IT-Ops-Copilot
+bash scripts/setup_all.sh
+```
+
+脚本会交互式询问：Dify 管理员邮箱/密码、DeepSeek API Key，
+然后自动完成：Dify 安装启动 → Ollama + bge-m3 → FastAPI 工具层（systemd 常驻）
+→ 知识库（18 篇文档）→ 自定义工具注册 → Agent 应用创建 → 端到端验证。
+
+也可以只初始化 Dify 侧（Dify 与 FastAPI 已手动部署时）：
+
+```bash
+python3 scripts/setup_dify.py \
+    --base-url http://localhost \
+    --admin-email you@example.com --admin-password '你的密码' \
+    --deepseek-key sk-xxx \
+    --ollama-url http://172.17.0.1:11434 \
+    --tool-token "$(grep -oP '(?<=^TOOL_API_TOKEN=).*' .env)"
+```
+
+> 脚本会打印知识库 ID 与应用 ID，对话地址为 `http://localhost/app/<应用ID>`。
 
 ## 一、环境要求
 
