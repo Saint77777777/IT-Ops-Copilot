@@ -23,9 +23,11 @@ def test_account_audit_filter_disabled():
 
 
 def test_account_audit_threshold():
-    # 阈值足够大时不应有未登录账号
+    # 超大阈值下，普通长期未登录账号不再命中，但"从未登录"账号仍是风险项
     data = audit_accounts(inactive_days=3650)
-    assert data["inactive_count"] == 0
+    assert data["inactive_count"] >= 1
+    for a in data["inactive_accounts"]:
+        assert a["never_logged_on"] is True
 
 
 def test_privileged_audit():
