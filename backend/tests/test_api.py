@@ -61,3 +61,18 @@ def test_invalid_param_returns_422():
     assert r.status_code == 422
     r = client.get("/api/audit/security-logs?event_id=9999", headers=HEADERS)
     assert r.status_code == 422
+
+
+def test_generate_report():
+    r = client.post("/api/report/generate", json={}, headers=HEADERS)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["success"] is True
+    assert body["tool_name"] == "report_generator"
+    assert body["data"]["summary"]["total_accounts"] >= 5
+    html_path = body["data"]["files"]["html"]
+    assert html_path.startswith("/reports/html/report_")
+    # 报告可经静态路由访问
+    r2 = client.get(html_path)
+    assert r2.status_code == 200
+    assert "综合运维巡检报告" in r2.text

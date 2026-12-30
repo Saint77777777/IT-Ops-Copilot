@@ -126,6 +126,33 @@
           "200": {"description": "Linux 日志分析结果"}
         }
       }
+    },
+    "/api/report/generate": {
+      "post": {
+        "operationId": "generate_report",
+        "summary": "生成综合运维巡检报告（HTML + JSON）",
+        "description": "聚合账号审计、高权限风险、Windows 安全日志与 Linux 日志数据，生成综合巡检报告并落盘。响应中 files.html 为报告相对路径，完整访问地址 = http://localhost:8000 + files.html（用户可在浏览器直接打开查看 HTML 报告）。",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "inactive_days": {
+                    "type": "integer",
+                    "default": 90,
+                    "description": "长期未登录阈值（天）"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "报告生成结果（含 summary 与文件路径）"}
+        }
+      }
     }
   }
 }

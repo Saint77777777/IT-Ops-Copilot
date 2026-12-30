@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>{{ report_title }}</title>
+<style>
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; margin: 40px auto; max-width: 960px; color: #333; line-height: 1.6; }
+  h1 { border-bottom: 3px solid #1e6bb8; padding-bottom: 10px; }
+  h2 { color: #1e6bb8; margin-top: 32px; border-left: 5px solid #1e6bb8; padding-left: 10px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; }
+  th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
+  th { background: #f0f4f8; }
+  .summary { display: flex; gap: 16px; margin: 20px 0; }
+  .card { flex: 1; background: #f0f4f8; padding: 16px; border-radius: 8px; text-align: center; }
+  .card .num { font-size: 30px; font-weight: bold; color: #1e6bb8; }
+  .card .label { font-size: 13px; color: #666; }
+  .risk-high { color: #d32f2f; font-weight: bold; }
+  .risk-medium { color: #f57c00; font-weight: bold; }
+  .meta { color: #777; font-size: 13px; }
+  .disclaimer { background: #fff3e0; padding: 12px 16px; border-left: 4px solid #ff9800; margin-top: 32px; font-size: 13px; }
+  code { background: #f5f5f5; padding: 1px 5px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>{{ report_title }}</h1>
+<p class="meta">生成时间：{{ generated_at }} ｜ 数据来源：{{ data_source }} ｜ 检查范围：{{ check_scope }}</p>
+
+<div class="summary">
+  <div class="card"><div class="num">{{ accounts.total_accounts }}</div><div class="label">账号总数</div></div>
+  <div class="card"><div class="num">{{ accounts.inactive_count }}</div><div class="label">长期未登录账号</div></div>
+  <div class="card"><div class="num">{{ privileged.high_severity_count }}</div><div class="label">高风险项</div></div>
+  <div class="card"><div class="num">{{ security.total_events }}</div><div class="label">安全事件</div></div>
+</div>
+
+<h2>一、账号审计</h2>
+<p>启用 <b>{{ accounts.enabled_accounts }}</b> 个 / 禁用 <b>{{ accounts.disabled_accounts }}</b> 个；
+   超过 {{ accounts.inactive_threshold_days }} 天未登录：<b>{{ accounts.inactive_count }}</b> 个（含从未登录账号）。</p>
+<table>
+<tr><th>账号</th><th>姓名</th><th>状态</th><th>部门</th><th>最后登录</th><th>未登录天数</th></tr>
+{% for a in accounts.inactive_accounts %}
+<tr>
+  <td>{{ a.account }}</td><td>{{ a.display_name }}</td>
+  <td>{% if a.enabled %}启用{% else %}禁用{% endif %}</td>
+  <td>{{ a.department }}</td>
+  <td>{{ a.last_logon if a.last_logon else "从未登录" }}</td>
+  <td>{{ a.days_inactive if a.days_inactive is not None else "—" }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<h2>二、高权限账号风险</h2>
+<table>
+<tr><th>账号</th><th>部门</th><th>权限组</th><th>风险类型</th><th>等级</th><th>复核建议</th></tr>
+{% for p in privileged.accounts %}
+<tr>
+  <td>{{ p.account }}</td><td>{{ p.department }}</td>
+  <td>{{ p.privileged_groups | join(", ") }}</td>
+  <td>{{ p.risk_type }}</td>
+  <td class="risk-{{ p.severity | lower }}">{{ p.severity }}</td>
+  <td>{{ p.review_suggestion }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<h2>三、Windows 安全日志</h2>
+<p>事件总数 <b>{{ security.total_events }}</b>。分布：
+{% for k, v in security.event_summary.items() %}<code>{{ k }}</code>×{{ v }}　{% endfor %}</p>
+<p>登录失败账号：{% for u, n in security.failed_logins_by_user.items() %}<code>{{ u }}</code>×{{ n }}　{% endfor %}</p>
+{% if security.suspicious_sources %}
+<p><b>可疑来源（失败 ≥ 3 次）：</b></p>
+<ul>
+{% for s in security.suspicious_sources %}
+  <li><code>{{ s.ip }}</code> — 失败 {{ s.failed_count }} 次</li>
+{% endfor %}
+</ul>
+{% endif %}
+
+<h2>四、Linux 认证日志（摘要）</h2>
+<p>SSH 成功 <b>{{ linux.ssh_success_total }}</b> 次 / 失败 <b>{{ linux.ssh_failed_total }}</b> 次；
+   sudo 使用 <b>{{ linux.sudo_total }}</b> 次。</p>
+{% if linux.suspicious_sources %}
+<p><b>可疑来源：</b></p>
+<ul>
+{% for s in linux.suspicious_sources %}
+  <li><code>{{ s.ip }}</code> — 失败 {{ s.failed_count }} 次{% if s.success_after_failures %}，<span class="risk-high">失败后成功登录（高危，建议立即核查）</span>{% endif %}</li>
+{% endfor %}
+</ul>
+{% endif %}
+
+<h2>五、处理建议</h2>
+<ol>
+  <li>对长期未登录且已禁用的账号，按流程确认后回收；</li>
+  <li>对长期未登录的<b>启用状态</b>账号（尤其高权限账号），由授权管理员核实用途；</li>
+  <li>对可疑来源 IP，结合登录成功记录判断是否已得手，必要时封禁并重置相关账号密码；</li>
+  <li>服务账号补充负责人与用途说明，建立服务账号台账。</li>
+</ol>
+
+<div class="disclaimer">
+<b>数据限制与免责声明：</b>{{ disclaimer }}<br>
+本报告由 AI 自动生成，仅用于演示与学习；任何账号处置操作须经授权管理员确认并遵循企业变更流程。
+</div>
+</body>
+</html>

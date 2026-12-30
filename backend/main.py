@@ -7,8 +7,10 @@
 from datetime import datetime, timezone
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
-from backend.config import TOOL_API_TOKEN
+from backend.config import TOOL_API_TOKEN, BASE_DIR
 from backend.schemas import (
     AccountAuditData,
     LinuxLogData,
@@ -16,6 +18,7 @@ from backend.schemas import (
     PrivilegedAuditData,
     SecurityEventData,
 )
+from backend.services.report_service import REPORTS_DIR, generate_report
 from backend.tools.account_audit import audit_accounts
 from backend.tools.linux_log_analyzer import analyze_linux_log
 from backend.tools.privileged_audit import audit_privileged
@@ -26,6 +29,16 @@ app = FastAPI(
     description="企业 IT 智能运维助手——只读工具接口（供 Dify Agent 调用）",
     version="0.2.0",
 )
+
+# 报告静态访问：http://localhost:8000/reports/html/report_xxx.html
+REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/reports", StaticFiles(directory=str(REPORTS_DIR)), name="reports")
+
+
+class ReportRequest(BaseModel):
+    """POST /api/report/generate 请求体。"""
+
+    inactive_days: int = Field(default=90, ge=1, le=3650, description="长期未登录阈值（天）")
 
 
 def envelope(tool_name: str, data, message: str = "查询成功") -> dict:
@@ -92,3 +105,14 @@ def api_analyze_linux_log(req: LinuxLogRequest):
     """Linux 认证日志分析；content 为空时分析内置示例日志。"""
     data = analyze_linux_log(req.content)
     return envelope("linux_log_analyze", LinuxLogData(**data).model_dump())
+
+
+@app.post("/api/report/generate", dependencies=[Depends(require_token)], response_model=dict)
+def api_generate_report(req: ReportRequest):
+    """生成综合运维巡检报告（聚合账号/高权限/安全日志/Linux 日志）。
+
+    报告落盘到 reports/ 目录；响应中的 files.html 为相对路径，
+    完整访问地址 = http://localhost:8000 + files.html。
+    """
+    data = generate_report(inactive_days=req.inactive_days)
+    return envelope("report_generator", data)
