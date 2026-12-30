@@ -1,0 +1,131 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "IT Ops Copilot Tool API",
+    "description": "企业 IT 智能运维助手只读工具：账号审计、高权限账号风险、Windows 安全日志、Linux 认证日志分析。所有数据为模拟数据。",
+    "version": "0.2.0"
+  },
+  "servers": [
+    {"url": "http://172.17.0.1:8000"}
+  ],
+  "paths": {
+    "/api/audit/accounts": {
+      "get": {
+        "operationId": "audit_accounts",
+        "summary": "账号审计：统计账号总量/启用/禁用数量，筛选长期未登录账号",
+        "description": "查询 AD 模拟账号数据。可按状态过滤，并找出超过指定天数未登录的账号（含从未登录的账号）。用于回答『哪些账号长期未登录』『有多少禁用账号』等问题。",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "账号状态过滤：all=全部，enabled=仅启用，disabled=仅禁用",
+            "schema": {"type": "string", "enum": ["all", "enabled", "disabled"], "default": "all"}
+          },
+          {
+            "name": "inactive_days",
+            "in": "query",
+            "required": false,
+            "description": "长期未登录阈值（天），默认 90 天",
+            "schema": {"type": "integer", "default": 90, "minimum": 1, "maximum": 3650}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "返回列表上限",
+            "schema": {"type": "integer", "default": 50, "minimum": 1, "maximum": 200}
+          }
+        ],
+        "responses": {
+          "200": {"description": "账号审计结果（含 summary 与未登录账号清单）"}
+        }
+      }
+    },
+    "/api/audit/privileged": {
+      "get": {
+        "operationId": "audit_privileged",
+        "summary": "高权限账号风险查询：找出高权限组中的风险账号",
+        "description": "查询高权限账号（Administrators/Domain Admins 等）的风险清单，包含风险类型、详情、建议等级与复核建议。用于回答『高权限账号有什么风险』。",
+        "parameters": [
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "description": "风险等级过滤：all=全部，High/Medium/Low",
+            "schema": {"type": "string", "enum": ["all", "High", "Medium", "Low"], "default": "all"}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "返回列表上限",
+            "schema": {"type": "integer", "default": 50, "minimum": 1, "maximum": 200}
+          }
+        ],
+        "responses": {
+          "200": {"description": "高权限账号风险清单"}
+        }
+      }
+    },
+    "/api/audit/security-logs": {
+      "get": {
+        "operationId": "audit_security_logs",
+        "summary": "Windows 安全日志分析：登录成功/失败与账号变更事件统计",
+        "description": "统计 4624 登录成功、4625 登录失败、4720/4722/4725/4726 账号变更事件，聚合失败来源 IP 与账号，识别可疑来源（失败≥3次）。用于回答『最近登录失败多吗』『有没有可疑登录』。",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "query",
+            "required": false,
+            "description": "事件 ID 过滤：4624=登录成功，4625=登录失败，4720=创建用户，4722=启用，4725=禁用，4726=删除",
+            "schema": {"type": "string", "enum": ["all", "4624", "4625", "4720", "4722", "4725", "4726"], "default": "all"}
+          },
+          {
+            "name": "target_user",
+            "in": "query",
+            "required": false,
+            "description": "按目标账号精确过滤",
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "返回事件明细上限",
+            "schema": {"type": "integer", "default": 100, "minimum": 1, "maximum": 500}
+          }
+        ],
+        "responses": {
+          "200": {"description": "安全日志统计与事件明细"}
+        }
+      }
+    },
+    "/api/analyze/linux-log": {
+      "post": {
+        "operationId": "analyze_linux_log",
+        "summary": "Linux 认证日志分析：SSH 登录成功/失败、sudo 使用、可疑来源",
+        "description": "分析 auth.log 格式的 Linux 认证日志（不传 content 则分析内置示例日志）。统计 SSH 成功/失败次数、失败来源 IP 与账号、sudo 命令，识别『同一 IP 多次失败后成功』的可疑模式。用于分析 Linux SSH 日志。",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "description": "auth.log 日志文本；留空则分析内置示例日志"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "Linux 日志分析结果"}
+        }
+      }
+    }
+  }
+}
