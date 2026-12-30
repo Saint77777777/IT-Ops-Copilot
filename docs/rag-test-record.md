@@ -3,8 +3,8 @@
 | 项 | 内容 |
 |---|---|
 | 测试日期 | 2026-12-30 |
-| 知识库 | IT Ops Knowledge Base（Dify，high_quality 向量索引） |
-| Embedding | bge-m3（Ollama 本地部署，1024 维；SiliconFlow Key 无效后的替代方案） |
+| 知识库 | IT Ops Knowledge Base（Dify，high_quality 向量索引，dataset_id `75ee954a-0c39-4729-be77-9eaee26a931e`） |
+| Embedding | bge-m3（Ollama 本地部署，1024 维） |
 | 分段 | automatic（默认分段） |
 | 检索参数 | top_k = 4 |
 | 对应验收 | 说明书 10.1 知识库测试（目标 ≥ 8/10 命中） |
@@ -40,8 +40,12 @@
 ## 结论与说明
 
 1. 8 个已覆盖场景全部命中正确文档，达到验收目标（≥ 8/10）。
-2. **Embedding 方案说明**：用户提供的 SiliconFlow Key 经官方 API 验证无效
-   （"Token is invalid"），因此改用 **Ollama 本地部署 bge-m3**（数据不出本机，
-   无外部 Key 依赖）。后续若拿到有效 Key，可用 `import_kb.sh`（SiliconFlow 版本）
-   重建知识库，脚本已保留。
-3. 未命中问题的正确表现由应用层保证（提示词 + Agent 判断），检索层不做硬过滤。
+2. **Embedding 方案测试记录**（两条路都实测过）：
+   - **SiliconFlow（云端）**：用户提供两个 Key——第一个 `Token is invalid`（复制/密钥问题）；
+     第二个有效且 `BAAI/bge-m3` 调用成功，但建库索引时全部返回
+     **402 Payment Required（code 30001: account balance is insufficient）**
+     ——硅基流动当前对免费模型也要求账户有正余额。**充值后可切换**（脚本已保留）。
+   - **Ollama（本地）**：最终采用方案。bge-m3 本地部署，数据不出本机、零外部依赖，
+     命中测试与端到端验证全部通过。
+3. 未命中问题的正确表现由应用层保证（提示词第 9 条 + Agent 判断），
+   检索层不做硬过滤；端到端实测中 Agent 会主动说明"检索片段与问题不相关，知识库未覆盖"。

@@ -39,7 +39,7 @@
 | 3 | 控制台 API 间歇 502 | (a) 首次启动数据库迁移需 1–2 分钟；(b) WSL 空闲关机把容器带走 | (a) 等待就绪；(b) 见问题 4 |
 | 4 | **WSL 虚拟机反复尝试关机，容器随之停止** | WSL 在无活跃客户端会话时按空闲超时终止实例（`InitTerminateInstanceInternal`），运行中的容器不能阻止 | 启动常驻会话 `wsl.exe -d Ubuntu-24.04 sleep infinity`；并放置启动项 `wsl-keepalive.vbs`（登录时隐藏运行）保证长期在线 |
 | 5 | 管理员登录 API 返回 "Invalid encrypted data" | 新版 Dify 登录接口对密码做 Base64 编码，纯 curl 明文请求不兼容 | 按 base64(密码) 重新请求，返回 200 + access_token cookie，**凭据已验证** |
-| 6 | SiliconFlow 凭据保存失败（401 Token is invalid） | 用户提供的 Key 被硅基流动官方 API 判定无效（直连 /v1/user/info 复现） | 改用 **Ollama 本地 bge-m3** 做 embedding（安装 Ollama 0.40.26 + Dify Ollama 插件，容器经 172.17.0.1 直连），数据不出本机 |
+| 6 | SiliconFlow 凭据 402 Payment Required | 第一个 Key 无效（Token is invalid）；第二个 Key 有效，但硅基流动当前对免费模型也要求账户有正余额（code 30001: account balance is insufficient） | 最终采用 **Ollama 本地 bge-m3** 做 embedding（安装 Ollama 0.40.26 + Dify Ollama 插件，容器经 172.17.0.1 直连），数据不出本机、零成本；用户充值后可随时切换（脚本已保留） |
 | 7 | 向 Ollama 供应商"添加模型"返回成功但模型不存在 | 误调了 `/models` POST（该接口是负载均衡配置）；正确的自定义模型凭据接口是 `/models/credentials` | 改用正确接口后 bge-m3 注册成功（DB 验证 + 列表可见） |
 
 ## 三、Day 3 完成项（2026-12-30）
@@ -53,9 +53,9 @@
 
 ## 四、Day 6 完成项（2026-12-30）
 
-1. **知识库导入成功**：`IT Ops Knowledge Base`（dataset_id `41fba441-2862-4f5f-9eef-e5f13f527a16`），
+1. **知识库导入成功**：`IT Ops Knowledge Base`（dataset_id `75ee954a-0c39-4729-be77-9eaee26a931e`），
    10 篇文档全部完成 high_quality 向量索引；
-2. **Embedding 方案**：SiliconFlow Key 无效 → 改用 **Ollama 本地部署 bge-m3**
+2. **Embedding 方案**：SiliconFlow 账户余额不足（402）→ 改用 **Ollama 本地部署 bge-m3**
    （0.40.26，监听 0.0.0.0:11434，Dify 容器经 172.17.0.1 直连；数据不出本机）；
 3. **RAG 命中测试 8/10 PASS**：8 个已覆盖问题全部命中正确文档
    （分数 0.60–0.93，SSH 最高 0.93）；2 个故意未收录问题按设计返回低相关结果，
@@ -67,8 +67,8 @@
 
 1. 浏览器登录 http://localhost 修改管理员密码（账号见
    `C:\Users\xuhua\.it-ops-copilot\dify-admin.txt`）；
-2. （可选）提供有效的 SiliconFlow Key 可切换云端 embedding——需重建知识库，
-   脚本已保留（`import_kb.sh` SiliconFlow 版本可按 §10 恢复）。
+2. （可选）硅基流动**充值后**可切换云端 embedding（当前账户 0 余额，
+   免费模型也要求正余额；本地 Ollama 方案已完整可用，不充值无影响）。
 
 ## 六、下一步
 
