@@ -1,5 +1,6 @@
 """运维报告生成服务：聚合审计数据，渲染 HTML/JSON 报告并落盘。"""
 
+import json
 from datetime import datetime
 from pathlib import Path
 
