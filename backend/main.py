@@ -48,6 +48,11 @@ async def request_id_middleware(request: Request, call_next):
     request.state.start_time = time.perf_counter()
     response = await call_next(request)
     response.headers["X-Request-ID"] = request.state.request_id
+    # 实时数据接口禁止缓存：防止中间代理（如 SSRF 代理 Squid）返回过期数据，
+    # 导致"服务已停止但 Agent 仍拿到旧数据"的误判
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+        response.headers["Pragma"] = "no-cache"
     return response
 
 
