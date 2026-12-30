@@ -287,15 +287,11 @@ def main():
             raise
 
     print("[5/7] 获取工具供应商 UUID")
-    prov = client.get(
-        f"/console/api/workspaces/current/tool-provider/api/get?provider={provider_name}"
-    )
-    prov_data = prov.get("data", prov)
-    provider_id = prov_data.get("id") or prov_data.get("provider") or provider_name
-    # 若返回的是 UUID 则用 UUID（运行时按 UUID 解析）
-    if not re.match(r"^[0-9a-f-]{36}$", str(provider_id)):
-        # 从工具列表接口拿不到 UUID 时查库不可行，改用工具供应商列表
-        print(f"  注意: provider_id={provider_id}（若非 UUID，工具可能无法解析）")
+    providers = client.get("/console/api/workspaces/current/tool-providers")
+    providers = providers if isinstance(providers, list) else providers.get("data", [])
+    provider_id = next((p["id"] for p in providers if p.get("name") == provider_name), None)
+    if not provider_id:
+        raise RuntimeError(f"工具供应商 {provider_name} 未找到（注册可能失败）")
     print(f"  provider_id = {provider_id}")
 
     print("[6/7] 创建 Agent 应用")
