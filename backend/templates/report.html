@@ -23,7 +23,8 @@
 </head>
 <body>
 <h1>{{ report_title }}</h1>
-<p class="meta">生成时间：{{ generated_at }} ｜ 数据来源：{{ data_source }} ｜ 检查范围：{{ check_scope }}</p>
+<p class="meta">报告编号：{{ report_id }} ｜ 生成时间：{{ generated_at }} ｜ 数据来源：{{ data_source }}</p>
+<p class="meta">检查范围：{{ check_scope }} ｜ 数据时间范围：{{ data_time_range }}</p>
 
 <div class="summary">
   <div class="card"><div class="num">{{ accounts.total_accounts }}</div><div class="label">账号总数</div></div>
@@ -45,6 +46,8 @@
   <td>{{ a.last_logon if a.last_logon else "从未登录" }}</td>
   <td>{{ a.days_inactive if a.days_inactive is not none else "—" }}</td>
 </tr>
+{% else %}
+<tr><td colspan="6">无长期未登录账号（当前阈值下数据为空）</td></tr>
 {% endfor %}
 </table>
 

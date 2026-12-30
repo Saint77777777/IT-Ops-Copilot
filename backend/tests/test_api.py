@@ -29,6 +29,8 @@ def test_accounts_ok():
     assert body["tool_name"] == "account_audit"
     assert body["data"]["total_accounts"] >= 5
     assert body["timestamp"]
+    assert body["request_id"]  # V1.3：请求 ID 追踪
+    assert r.headers.get("X-Request-ID") == body["request_id"]
 
 
 def test_privileged_ok():
@@ -76,3 +78,17 @@ def test_generate_report():
     r2 = client.get(html_path)
     assert r2.status_code == 200
     assert "综合运维巡检报告" in r2.text
+
+
+def test_audit_logs_endpoint():
+    # 先产生一次调用记录
+    client.get("/api/audit/accounts", headers=HEADERS)
+    r = client.get("/api/audit/logs?limit=5", headers=HEADERS)
+    assert r.status_code == 200
+    data = r.json()["data"]
+    assert isinstance(data, list) and len(data) >= 1
+    entry = data[0]
+    for field in ("timestamp", "request_id", "tool", "status", "duration_ms"):
+        assert field in entry
+    # 参数只记录键名，无值（敏感信息不落盘）
+    assert "param_keys" in entry
