@@ -20,9 +20,7 @@ IT Ops Copilot 是一个面向企业 IT 运维场景的智能助手（AI Agent �
 
 - [x] 第 0 步：可行性分析与开发规划 → [docs/01-feasibility-and-week1-plan.md](docs/01-feasibility-and-week1-plan.md)
 - [x] 第 0 步：开发环境自检脚本 → [scripts/check_env.py](scripts/check_env.py)
-- [x] 第 1 周 Day 1–2：WSL2/Docker 环境 + Dify 1.21.1 自托管部署 → [docs/week1-report.md](docs/week1-report.md)
-- [x] 第 1 周 Day 4–5：10 篇知识库文档（knowledge_base/，待导入 Dify）
-- [ ] 第 1 周 Day 3/6：模型 API 接入 + 知识库 RAG 导入与调优（等待模型 API Key）
+- [x] 第 1 周：环境 + Dify 部署 + 模型配置 + Agent 应用 + 知识库 RAG（命中测试 8/10）→ [docs/week1-report.md](docs/week1-report.md) · [docs/rag-test-record.md](docs/rag-test-record.md)
 - [ ] 第 2 周：FastAPI 工具接口（账号审计 / 高权限 / 安全日志）
 - [ ] 第 3 周：Agent 工具调用联调
 - [ ] 第 4 周：报告生成、测试、V1.0 Release
@@ -36,6 +34,8 @@ IT Ops Copilot 是一个面向企业 IT 运维场景的智能助手（AI Agent �
 | 安装位置 | WSL `~/tools/dify/docker` |
 | 管理员账号 | 见本地文件 `C:\Users\xuhua\.it-ops-copilot\dify-admin.txt`（不在仓库中） |
 | 常用命令 | `wsl` 进入后 `cd ~/tools/dify/docker && docker compose ps` |
+| 对话模型 | DeepSeek `deepseek-flash`（Key 在 Dify 后台） |
+| Embedding | `bge-m3`（Ollama 本地部署，172.17.0.1:11434；数据不出本机） |
 
 > WSL 虚拟机在无活跃会话时会空闲关机（容器随之停止）。已通过启动项
 > `wsl-keepalive.vbs`（启动文件夹）保持一个常驻会话；删除该文件即可取消。
