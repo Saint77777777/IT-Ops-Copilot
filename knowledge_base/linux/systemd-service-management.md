@@ -1,4 +1,6 @@
-# systemd 服务管理（Ubuntu/Linux）
+# systemd 服务启动失败排查（Ubuntu/Linux）
+
+> 关键词：systemd 服务启动失败、服务启动失败、unit not found、start request repeated too quickly
 
 ## 一、适用环境
 

@@ -1,0 +1,24 @@
+{
+  "results": [
+    {
+      "id": 21,
+      "question": "公司年假有几天？怎么申请年假？",
+      "verdict": "CORRECT_REJECTION",
+      "answer_head": "<think>\n<!--dify-deepseek-reasoning-->The user asks about company annual leave policy. This is a knowledge base question. Available knowledge base too"
+    },
+    {
+      "id": 22,
+      "question": "我想申请调薪，流程是什么？",
+      "verdict": "CORRECT_REJECTION",
+      "answer_head": "<think>\n<!--dify-deepseek-reasoning-->The user is asking about salary adjustment process — this is an HR question, not IT ops. I should note this is o"
+    },
+    {
+      "id": 23,
+      "question": "机房空调温度应该设置多少度？",
+      "verdict": "CORRECT_REJECTION",
+      "answer_head": "<think>\n<!--dify-deepseek-reasoning-->The user asks about data center air conditioning temperature settings. This is a knowledge base question. Let me"
+    }
+  ],
+  "correct_rejection": 3,
+  "total": 3
+}
