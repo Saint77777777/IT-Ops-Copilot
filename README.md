@@ -2,113 +2,171 @@
 
 > 基于 Agent 的企业 IT 智能运维助手 · Dify + FastAPI + RAG · 个人作品集项目
 >
-> ![version](https://img.shields.io/badge/version-1.0.0-blue) ![python](https://img.shields.io/badge/python-3.11%2B-green) ![license](https://img.shields.io/badge/license-MIT-lightgrey) ![tests](https://img.shields.io/badge/tests-18%20passed-success)
+> ![version](https://img.shields.io/badge/version-1.3.0-blue) ![python](https://img.shields.io/badge/python-3.11%2B-green) ![license](https://img.shields.io/badge/license-MIT-lightgrey) ![tests](https://img.shields.io/badge/tests-47%20passed-success) ![rag](https://img.shields.io/badge/RAG-20%2F20%20PASS-success)
 
 ## 一、项目简介
 
 IT Ops Copilot 是一个面向企业 IT 运维场景的智能助手（AI Agent 应用）：
 
 - 用自然语言查询账号、权限与审计风险（只读）；
-- 检索 IT 运维知识库（RAG），给出有出处的排查步骤；
-- 分析 Windows 安全事件 / Linux 认证日志，识别登录失败等异常；
-- 一键生成结构化运维报告（HTML / JSON）。
+- 检索 IT 运维知识库（RAG），给出有出处的排查步骤，支持多轮故障排查；
+- 分析 Windows 安全事件 / Linux 认证日志，基于**滑动时间窗口**识别暴力破解；
+- 一键生成结构化运维巡检报告（HTML / JSON）。
 
-技术路线：**Dify（Agent 编排 + RAG + Web UI）+ Python FastAPI（只读工具层）**，
-低代码与实用 Python 混合开发。第一版只做只读查询与模拟数据，不接触企业生产环境。
+技术路线：**Dify（Agent 编排 + RAG + Web UI）+ Python FastAPI（只读工具层）**。
+所有数据为模拟数据，不接触企业生产环境——定位是「AI 应用运维」方向的工程化演示项目。
 
-## 二、当前进度：V1.0 已发布 ✅
+## 二、项目功能
 
-- [x] 第 0 步：可行性分析与开发规划 → [docs/01-feasibility-and-week1-plan.md](docs/01-feasibility-and-week1-plan.md)
-- [x] 第 0 步：开发环境自检脚本 → [scripts/check_env.py](scripts/check_env.py)
-- [x] 第 1 周：环境 + Dify 部署 + 模型配置 + Agent 应用 + 知识库 RAG（命中测试 8/10）→ [docs/week1-report.md](docs/week1-report.md) · [docs/rag-test-record.md](docs/rag-test-record.md)
-- [x] 第 2 周：FastAPI 只读工具层（4 个工具 + Token 鉴权，15 项测试通过）→ [docs/week2-report.md](docs/week2-report.md)
-- [x] 第 3 周：Agent 工具调用联调（双问题端到端验证）→ [docs/week3-report.md](docs/week3-report.md)
-- [x] 第 4 周：报告生成 + V1.0 Release → [docs/week4-report.md](docs/week4-report.md) · [CHANGELOG.md](CHANGELOG.md)
+| 功能 | 说明 |
+|---|---|
+| 账号审计 | 统计/筛选长期未登录账号（阈值可调），识别"从未登录"服务账号 |
+| 高权限风险 | 高权限组中的风险账号（普通用户进特权组、管理员长期未登录等） |
+| Windows 日志分析 | 4624/4625/4720 等事件统计 + 时间窗口暴力破解检测 + 失败后成功识别 |
+| Linux 日志分析 | SSH 成功/失败、sudo 使用、可疑来源；支持 syslog/ISO 格式、IPv6、跨年 |
+| 知识库 RAG | 18 篇 IT SOP（Windows/Linux/网络/ITSM/AI 平台），命中测试 20/20 |
+| 运维报告 | 聚合四类审计数据，HTML 报告浏览器直接查看 |
+| 调用审计 | 每次工具调用记录时间/耗时/状态，可追溯（参数不落盘） |
 
-### 演示（本机部署后可用）
+## 三、演示
+
+> 截图待补（见「项目限制」）。可先按「部署方法」本地跑通后体验。
 
 | 演示问题 | Agent 行为 |
 |---|---|
 | 哪些账号长期未登录？ | 调用账号审计工具，汇总未登录清单与风险 |
 | 高权限账号有什么风险？ | 调用高权限审计，输出风险详情与复核建议 |
 | 最近登录失败多吗？有没有可疑来源？ | 调用安全日志分析，识别暴力破解模式 |
-| Ubuntu SSH 连不上怎么办？ | 检索知识库，引用文档给出排查步骤 |
+| Ubuntu SSH 连不上怎么办？ | 检索知识库给出排查步骤，支持多轮缩小范围 |
 | 生成综合运维巡检报告 | 调用报告工具，返回可点击的 HTML 报告链接 |
 
-> 待补：演示截图 / GIF（`screenshots/` 目录已预留，需浏览器人工操作录制）。
+## 四、系统架构
 
-## 三、本机 Dify 环境
-
-| 项 | 值 |
-|---|---|
-| 版本 | Dify 1.21.1（Docker Compose 自托管，WSL2 Ubuntu-24.04） |
-| 访问地址 | http://localhost （Windows 浏览器直接访问） |
-| 安装位置 | WSL `~/tools/dify/docker` |
-| 管理员账号 | 见本地文件 `C:\Users\xuhua\.it-ops-copilot\dify-admin.txt`（不在仓库中） |
-| 常用命令 | `wsl` 进入后 `cd ~/tools/dify/docker && docker compose ps` |
-| 对话模型 | DeepSeek `deepseek-flash`（Key 在 Dify 后台） |
-| Embedding | `bge-m3`（Ollama 本地部署，172.17.0.1:11434；数据不出本机） |
-
-> WSL 虚拟机在无活跃会话时会空闲关机（容器随之停止）。已通过启动项
-> `wsl-keepalive.vbs`（启动文件夹）保持一个常驻会话；删除该文件即可取消。
-
-## 四、架构
-
-```text
-用户
- └─> Dify Agent（意图识别 / 任务规划 / RAG 检索）
-       │
-       ├──> 知识库（IT SOP 文档，向量检索）
-       └─> FastAPI 工具层（只读白名单）
-             ├─ /api/audit/accounts        账号审计
-             ├─ /api/audit/privileged      高权限账号风险
-             ├─ /api/audit/security-logs   Windows 安全事件
-             ├─ /api/analyze/linux-log     Linux 认证日志分析
-             └─ /api/report/generate       报告生成
-                   │
-                   └─> IT-Audit-Toolkit 模拟数据（CSV / 日志）
+```mermaid
+flowchart LR
+    U[用户/运维人员] -->|自然语言| W[Dify Web UI]
+    W --> A[Dify Agent<br/>deepseek-flash + FunctionCall]
+    A -->|RAG 检索| KB[(知识库<br/>18 篇 IT SOP<br/>bge-m3 向量)]
+    A -->|HTTP + X-API-Token| F[FastAPI 工具层<br/>6 个只读接口]
+    F -->|CSV 适配层| D[(IT-Audit-Toolkit<br/>模拟数据)]
+    F -->|报告落盘| R[reports/ HTML/JSON]
+    O[Ollama bge-m3] -.->|Embedding| KB
 ```
 
-## 五、快速开始（第 0 步）
+详见 [docs/architecture.md](docs/architecture.md)。
+
+## 五、技术栈
+
+| 层 | 技术 |
+|---|---|
+| Agent 编排 | Dify 1.21（自托管 Docker Compose） |
+| 对话模型 | DeepSeek `deepseek-flash` |
+| Embedding | Ollama `bge-m3`（本地，数据不出机） |
+| 工具层 | Python 3.12 + FastAPI + Pydantic v2 + Jinja2 |
+| 数据层 | 标准库 csv（无 pandas，最小依赖） |
+| 测试 | pytest（47 项）+ TestClient + 冒烟脚本 |
+| 部署 | WSL2 systemd / Docker（Dockerfile 已附） |
+
+## 六、Agent 工具说明
+
+| 工具 | 接口 | 作用 |
+|---|---|---|
+| audit_accounts | GET /api/audit/accounts | 账号统计与长期未登录筛选 |
+| audit_privileged | GET /api/audit/privileged | 高权限账号风险清单 |
+| audit_security_logs | GET /api/audit/security-logs | Windows 事件统计 + 时间窗口检测 |
+| analyze_linux_log | POST /api/analyze/linux-log | Linux 认证日志分析 |
+| generate_report | POST /api/report/generate | 综合巡检报告生成 |
+| audit_log_query | GET /api/audit/logs | 工具调用记录追溯 |
+
+统一响应格式、X-API-Token 鉴权、Pydantic 参数校验、失败时结构化错误
+（Agent 被要求如实报告失败，不得解释为"无风险"）。
+接口明细见 [docs/api_reference.md](docs/api_reference.md)。
+
+## 七、RAG 知识库说明
+
+18 篇 SOP 按五类组织（`knowledge_base/`）：
+
+- **windows/**：打印机、账号登录失败、服务启动、DNS
+- **linux/**：SSH 连接、sudo 权限、磁盘空间、systemd、journalctl
+- **network/**：VPN、DHCP、网络不通
+- **it_service/**：设备申请、密码重置、离职回收、设备归还
+- **ai_platform/**：API 错误码（401/429）、超时与配额
+
+检索质量：Top1 命中 20/20，无答案场景正确拒绝 3/3
+（详见 [docs/rag-test-record-v11.md](docs/rag-test-record-v11.md)）。
+
+## 八、环境要求
+
+- Windows 11 + WSL2 Ubuntu 24.04（或原生 Linux）
+- Python 3.11+（本地开发）/ Docker 24+（容器部署）
+- Dify 1.21+ 自托管、Ollama（RAG 需要）
+
+## 九、部署方法
 
 ```bash
 git clone https://github.com/Saint77777777/IT-Ops-Copilot.git
 cd IT-Ops-Copilot
-
-# 环境自检：纯标准库，无需安装任何依赖（Windows / WSL2 两侧均可运行）
-python scripts/check_env.py
-python scripts/check_env.py --json   # JSON 输出，便于存档
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cp .env.example .env   # 设置 TOOL_API_TOKEN=$(openssl rand -hex 24)
+.venv/bin/python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ```
 
-环境准备与第 1 周任务详见 [docs/01-feasibility-and-week1-plan.md](docs/01-feasibility-and-week1-plan.md)。
+Docker 部署、systemd 常驻、接入 Dify 的完整步骤见
+[docs/installation.md](docs/installation.md)。
 
-## 六、目录结构
+## 十、使用方法
 
-```text
-IT-Ops-Copilot/
-├── backend/          # FastAPI 工具层（第 2 周实现）
-│   ├── tools/        #   审计 / 日志分析工具
-│   ├── services/     #   业务服务
-│   └── tests/        #   单元测试
-├── data/             # 模拟审计数据（复用 IT-Audit-Toolkit 输出）
-├── knowledge_base/   # RAG 知识文档（windows / linux / network / it_service / ai_platform）
-├── reports/          # 生成的运维报告（html / json / csv）
-├── docs/             # 项目文档与测试记录
-├── scripts/          # 辅助脚本（环境自检等）
-├── dify/             # Dify 工作流导出（DSL）
-└── screenshots/      # 演示截图
+对话示例、多轮排障、报告查看等见 [docs/user_guide.md](docs/user_guide.md)。
+
+## 十一、API 接口
+
+完整接口文档见 [docs/api_reference.md](docs/api_reference.md)，
+或服务运行时打开 Swagger：`http://localhost:8000/docs`。
+
+## 十二、自动化测试
+
+```bash
+.venv/bin/python -m pytest backend/tests/ -q    # 47 passed
+bash scripts/test_api.sh                         # 7/7 冒烟
+python3 scripts/run_rag_tests.py                 # RAG 20 题跑分
 ```
 
-## 七、安全声明
+GitHub Actions 在每次 push/PR 时自动运行单元测试
+（`.github/workflows/tests.yml`）。
 
-- 本项目为**个人学习与作品集项目**，所有测试使用模拟数据、个人虚拟机或明确授权的测试环境，**不涉及企业生产环境**；
-- 工具层**只读**：不提供删除 / 禁用账号、修改 AD 组、修改 sudoers、执行任意 Shell 等能力；
-- API Key 只保存在本地 `.env`（已 gitignore）或 Dify 后台，不写入代码与文档；
-- 上传的日志仅作为数据分析，不作为指令执行（Prompt Injection 防护见设计文档）。
+测试策略与覆盖范围见 [docs/test_plan.md](docs/test_plan.md)。
 
-## 八、相关项目
+## 十三、安全设计
 
-- [IT-Audit-Toolkit](https://github.com/Saint77777777/IT-Audit-Toolkit) — 本项目复用的账号 / 权限审计模拟数据与审计口径来源。
+- 工具层**只读白名单**：无任何删除/禁用/修改能力
+- X-API-Token 鉴权 + Pydantic 参数校验（非法参数 422）
+- API 响应禁用缓存（`Cache-Control: no-store`，防中间代理返回过期数据）
+- 审计日志参数只记键名，敏感值不落盘
+- 全部模拟数据，不涉及生产环境
+
+安全边界与已知限制详见 [docs/security_design.md](docs/security_design.md)。
+
+## 十四、项目限制（诚实声明）
+
+1. **演示截图/视频待补**——需要浏览器人工操作（Dify 对话 + 报告页面），
+   `screenshots/` 目录已预留；
+2. 单 Token 鉴权、报告静态目录无鉴权——本地 Demo 可接受，多用户环境需加固
+   （见 security_design.md「已知限制」）；
+3. 全部为模拟数据——分析结果不能作为真实处置依据；
+4. AI 生成内容存在幻觉可能——关键操作必须人工复核。
+
+## 十五、更新记录
+
+见 [CHANGELOG.md](CHANGELOG.md)。
+
+- V1.0（2026-12-30）：基础功能集成（Dify + 4 工具 + RAG + 报告）
+- V1.1（2026-12-30）：核心逻辑修复（时间窗口检测、时间排序、RAG 优化、报告增强）
+- V1.3（2026-12-30）：Agent 可靠性（失败处理、审计日志、多轮排障、无答案机制）
+
+## 十六、相关项目
+
+- [IT-Audit-Toolkit](https://github.com/Saint77777777/IT-Audit-Toolkit) —
+  本项目复用的账号/权限审计模拟数据与审计口径来源。
 
 ## License
 
