@@ -2,43 +2,49 @@
 
 本项目的所有重要变更记录。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
-## [1.1.0] - 2026-12-30
+## [1.3.0] - 2026-12-30
 
-V1.1 第一、二阶段：日志分析时间逻辑修复（Windows 时间窗口 + Linux 时间排序）。
+V1.1—V1.3 一次性完成：核心逻辑修复 + 工程化 + Agent 可靠性升级。
 
-### 修改
+### V1.1 核心逻辑修复
 
-- `backend/tools/linux_log_analyzer.py` 重写（时间排序版）：
-  - **时序判定**：按时间排序后，只有失败之后出现的成功登录才判定为
-    success_after_failure（此前只看同 IP 是否出现过成功，无时序）；
-  - 时间解析：支持 syslog（无年份，log_year 参数 + 跨年自动回退一年）与 ISO 格式；
-  - IP 正则支持 IPv6（原 `[\d.]+` 不匹配 IPv6）；
-  - 滑动时间窗口检测（与 Windows 一致，默认 5 分钟 / 5 次）；
-  - unparseable_lines（非事件行）与 invalid_time_lines（事件行但时间无效）分类计数；
-  - source_analysis 逐 IP 输出 failed_attempts / successful_attempts / peak_window_failures /
-    first_failure / last_failure / risk_level / success_after_failure / users_targeted。
-- `backend/tools/security_log.py`：风险分级语义与 Linux 统一
+- **Windows 安全日志时间窗口检测**（`backend/tools/security_log.py` 重写）：
+  滑动窗口（默认 5 分钟/5 次）替代累计计数；风险四级
   （high=失败后成功 > medium=窗口命中 > low=累计≥3 > none）；
-- `backend/main.py` / `backend/schemas.py`：linux-log 接口新增
-  log_year / window_minutes / failure_threshold 参数与响应模型；
-- `dify/it-ops-tools-openapi.json`：同步新参数与判定说明，已更新 Dify 工具。
-
-### 修改（第一阶段，前次提交）
-
-- `backend/tools/security_log.py`：滑动时间窗口检测替代累计计数判定，
   新增 analysis_params / unparsed / source_analysis / suspicious_sources 字段；
-- `data/sample_events.csv`：爆破段时间加密到 3 分钟内，新增失败后成功事件。
+- **Linux 日志时间排序**（`backend/tools/linux_log_analyzer.py` 重写）：
+  按时间排序后判定失败后成功（此前无时序）；支持 syslog（无年份 + 跨年回退）
+  与 ISO 格式；IPv6；不可解析行/无效时间行分类统计；
+- **RAG 优化**：知识库 10 → 18 篇（补齐 8 个主题 SOP，旧文档导出到仓库）；
+  标题与关键词优化；20 题测试集 Top1 命中 20/20，无答案拒绝 3/3
+  （详见 docs/rag-test-record-v11.md）；
+- **报告增强**：文件名含 UUID 防覆盖、保留策略（最近 50 份）、
+  报告编号/数据时间范围入报告、空数据提示、异常处理。
 
-### 新增
+### V1.2 工程化
 
-- `backend/tests/test_security_window.py`：12 项 Windows 时间窗口专项测试；
-- `backend/tests/test_linux_time_order.py`：12 项 Linux 时间排序专项测试。
+- GitHub Actions 测试工作流（.github/workflows/tests.yml）；
+- Dockerfile + .dockerignore（镜像已构建验证：health/鉴权/数据全部正常）；
+- 项目文档 6 件：architecture / installation / user_guide / api_reference /
+  security_design / test_plan；
+- README 按标准 16 节结构重构，附 3 张项目截图（playwright 自动截图）。
+
+### V1.3 Agent 可靠性
+
+- **统一异常处理**：工具失败 → 结构化 500 + 请求 ID（Agent 明确提示
+  "工具失败不代表无风险"）；
+- **工具调用审计日志**（backend/services/audit_log.py）：时间/请求 ID/工具/
+  状态/耗时/错误/数据条数；参数仅记键名；新增 GET /api/audit/logs 查询接口；
+- **Agent 提示词升级**：多轮故障排查方法、工具失败处理原则、
+  数据来源标注、无答案拒绝机制；
+- **修复关键缺陷**：SSRF 代理（Squid）缓存 GET 响应导致"服务停摆但 Agent
+  仍返回旧数据"——API 响应加 Cache-Control: no-store，清空代理缓存后
+  端到端验证失败场景正确处理。
 
 ### 测试
 
-- 41 项自动化测试全部通过（原 18 + 新增 23）；
-- 7 项真实服务冒烟通过；Dify 端到端回归通过；
-- 详见 docs/v11-test-record.md。
+- 自动化测试 47 项全部通过（V1.0 的 18 + 新增 29）；
+- 真实服务冒烟 7/7；Agent 端到端 6 场景全部通过。
 
 ## [1.0.0] - 2026-12-30
 
