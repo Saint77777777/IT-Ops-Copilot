@@ -45,6 +45,8 @@ else
 fi
 cd "$DIFY_DIR"
 [ -f .env ] || cp .env.example .env
+# 放行 docker0 网段：Dify 插件容器需经 SSRF 代理访问宿主机上的 FastAPI(8000)/Ollama(11434)
+grep -q '^SSRF_PROXY_ALLOW_PRIVATE_IPS=' .env || echo 'SSRF_PROXY_ALLOW_PRIVATE_IPS=172.17.0.0/16' >> .env
 docker compose up -d
 echo "等待 Dify 启动（首次约 2-3 分钟）..."
 for i in $(seq 1 40); do
