@@ -27,10 +27,10 @@ from backend.tools.security_log import _peak_window_failures
 
 # IPv4 / IPv6 通配（十六进制、点、冒号）
 _IP = r"(?P<ip>[0-9A-Fa-f:.]+)"
-# syslog 时间戳："Dec 28 03:12:45"
-_SYSLOG_TS = r"(?P<ts>[A-Za-z]{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2})"
-# ISO 时间戳："2026-12-28T03:12:45" / "2026-12-28 03:12:45"
-_ISO_TS = r"(?P<ts>\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2})"
+# syslog 时间戳："Dec 28 03:12:45"（时间部分宽容匹配，有效性由 _parse_log_time 判定）
+_SYSLOG_TS = r"(?P<ts>[A-Za-z]{3}\s+\d{1,2}\s+\S+)"
+# ISO 时间戳："2026-12-28T03:12:45" / "2026-12-28 03:12:45"（同样宽容）
+_ISO_TS = r"(?P<ts>\d{4}-\d{2}-\d{2}[T ]\S+)"
 
 _FAILED_BODY = r"\S+\s+sshd\[\d+\]:\s+Failed password for (?:invalid user )?(?P<user>\S+) from " + _IP + r" port \d+"
 _ACCEPTED_BODY = r"\S+\s+sshd\[\d+\]:\s+Accepted (?:password|publickey) for (?P<user>\S+) from " + _IP + r" port \d+"

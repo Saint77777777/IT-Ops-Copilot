@@ -39,8 +39,8 @@ def test_success_after_failure_detected():
     assert src["risk_level"] == "high"
     assert src["failed_attempts"] == 4
     assert src["successful_attempts"] == 1
-    assert src["first_failure"] == "2026-12-28 03:20:00"
-    assert src["last_failure"] == "2026-12-28 03:20:30"
+    assert src["first_failure"] == "2026-12-28 03:00:00"
+    assert src["last_failure"] == "2026-12-28 03:00:30"
 
 
 # ---- 场景 2：同 IP 先成功后失败 → 不识别 ----
@@ -85,12 +85,15 @@ def test_ipv6_source():
 # ---- 场景 5：时间格式异常 → 单独统计，不影响其余行 ----
 def test_invalid_time_counted():
     lines = [
+        # 事件行但时间格式错误 → invalid_time_lines
         "Dec 28 xx:yy:zz lab-pc01 sshd[100]: Failed password for bad from 203.0.113.5 port 1 ssh2",
+        # 合法格式但不存在的日期（2 月 30 日）→ invalid_time_lines
         "Feb 30 03:00:00 lab-pc01 sshd[100]: Failed password for bad from 203.0.113.5 port 2 ssh2",
         *burst("203.0.113.9", count=3, start_h=5),
     ]
     data = analyze_linux_log("\n".join(lines))
     assert data["unparsed"]["invalid_time_lines"] == 2
+    assert data["unparsed"]["unparseable_lines"] == 0
     src = get_source(data, "203.0.113.5")
     assert src["failed_attempts"] == 0  # 无有效时间，不参与时序分析
     assert data["failed_by_ip"].get("203.0.113.5") == 2  # 计数仍保留

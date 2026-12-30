@@ -94,5 +94,5 @@ def test_linux_log_analyze():
     src9 = next(s for s in data["source_analysis"] if s["ip"] == "203.0.113.9")
     assert src9["success_after_failure"] is True
     assert src9["risk_level"] == "high"
-    # 无不可解析内容
-    assert data["unparsed"] == {"unparseable_lines": 0, "invalid_time_lines": 0}
+    # 不可解析行：logrotate 记录 + sshd 启动横幅（非事件行）
+    assert data["unparsed"] == {"unparseable_lines": 2, "invalid_time_lines": 0}
