@@ -21,7 +21,7 @@ IT Ops Copilot 是一个面向企业 IT 运维场景的智能助手（AI Agent �
 - [x] 第 0 步：可行性分析与开发规划 → [docs/01-feasibility-and-week1-plan.md](docs/01-feasibility-and-week1-plan.md)
 - [x] 第 0 步：开发环境自检脚本 → [scripts/check_env.py](scripts/check_env.py)
 - [x] 第 1 周：环境 + Dify 部署 + 模型配置 + Agent 应用 + 知识库 RAG（命中测试 8/10）→ [docs/week1-report.md](docs/week1-report.md) · [docs/rag-test-record.md](docs/rag-test-record.md)
-- [ ] 第 2 周：FastAPI 工具接口（账号审计 / 高权限 / 安全日志）
+- [x] 第 2 周：FastAPI 只读工具层（4 个工具 + Token 鉴权，15 项测试通过）→ [docs/week2-report.md](docs/week2-report.md)
 - [ ] 第 3 周：Agent 工具调用联调
 - [ ] 第 4 周：报告生成、测试、V1.0 Release
 
