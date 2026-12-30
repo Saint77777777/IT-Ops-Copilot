@@ -1,0 +1,27 @@
+Dec 28 03:00:01 lab-pc01 logrotate[812]: log rotated, previous log was /var/log/auth.log.1
+Dec 28 03:01:17 lab-pc01 sshd[12011]: Server listening on 0.0.0.0 port 22.
+Dec 28 03:05:42 lab-pc01 sshd[12015]: Accepted publickey for zhangsan from 192.0.2.10 port 51022 ssh2: RSA SHA256:8fDk1mQ2pLzX9cV0bN4aR7tY3uIoP6sW1eH5jK2lZ9xC
+Dec 28 03:06:02 lab-pc01 sudo: zhangsan : TTY=pts/0 ; PWD=/home/zhangsan ; USER=root ; COMMAND=/usr/bin/apt update
+Dec 28 03:06:15 lab-pc01 sudo: zhangsan : TTY=pts/0 ; PWD=/home/zhangsan ; USER=root ; COMMAND=/usr/bin/apt upgrade -y
+Dec 28 03:12:45 lab-pc01 sshd[12100]: Failed password for invalid user admin from 203.0.113.5 port 41001 ssh2
+Dec 28 03:12:49 lab-pc01 sshd[12102]: Failed password for invalid user admin from 203.0.113.5 port 41002 ssh2
+Dec 28 03:12:53 lab-pc01 sshd[12103]: Failed password for root from 203.0.113.5 port 41003 ssh2
+Dec 28 03:12:58 lab-pc01 sshd[12104]: Failed password for zhangsan from 203.0.113.5 port 41004 ssh2
+Dec 28 03:13:02 lab-pc01 sshd[12105]: Failed password for zhangsan from 203.0.113.5 port 41005 ssh2
+Dec 28 03:13:06 lab-pc01 sshd[12106]: Failed password for zhangsan from 203.0.113.5 port 41006 ssh2
+Dec 28 03:13:11 lab-pc01 sshd[12107]: Failed password for invalid user test from 203.0.113.5 port 41007 ssh2
+Dec 28 03:14:02 lab-pc01 sshd[12120]: Accepted password for chenqi from 192.0.2.51 port 51100 ssh2
+Dec 28 03:14:30 lab-pc01 sudo: chenqi : TTY=pts/1 ; PWD=/home/chenqi ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Dec 28 03:20:18 lab-pc01 sshd[12130]: Failed password for invalid user oracle from 198.51.100.7 port 52001 ssh2
+Dec 28 03:20:25 lab-pc01 sshd[12131]: Failed password for invalid user oracle from 198.51.100.7 port 52002 ssh2
+Dec 28 03:21:00 lab-pc01 sshd[12140]: Accepted password for lisi from 192.0.2.77 port 51150 ssh2
+Dec 28 03:25:10 lab-pc01 sshd[12145]: Failed password for lisi from 203.0.113.9 port 53001 ssh2
+Dec 28 03:25:14 lab-pc01 sshd[12146]: Failed password for lisi from 203.0.113.9 port 53002 ssh2
+Dec 28 03:25:19 lab-pc01 sshd[12147]: Failed password for lisi from 203.0.113.9 port 53003 ssh2
+Dec 28 03:25:24 lab-pc01 sshd[12148]: Failed password for lisi from 203.0.113.9 port 53004 ssh2
+Dec 28 03:25:30 lab-pc01 sshd[12149]: Accepted password for lisi from 203.0.113.9 port 53005 ssh2
+Dec 28 03:26:01 lab-pc01 sudo: lisi : TTY=pts/2 ; PWD=/home/lisi ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+Dec 28 04:01:12 lab-pc01 sshd[12200]: Accepted publickey for chenqi from 192.0.2.51 port 51200 ssh2: RSA SHA256:9eRt5yUi2oPa4sDf7gH1jK3lZ8xCvB6nM0qwErTy5uIoP
+Dec 28 04:15:40 lab-pc01 sshd[12210]: Failed password for root from 203.0.113.5 port 41008 ssh2
+Dec 28 04:15:44 lab-pc01 sshd[12211]: Failed password for root from 203.0.113.5 port 41009 ssh2
+Dec 28 05:30:11 lab-pc01 sshd[12300]: Accepted password for zhangsan from 192.0.2.10 port 51300 ssh2

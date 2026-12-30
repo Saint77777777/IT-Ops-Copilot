@@ -1,0 +1,63 @@
+"""API 集成测试（TestClient，无需启动服务）。"""
+
+from fastapi.testclient import TestClient
+
+from backend.main import app
+
+client = TestClient(app)
+HEADERS = {"X-API-Token": "test-token"}
+
+
+def test_health():
+    r = client.get("/health")
+    assert r.status_code == 200
+    assert r.json()["status"] == "ok"
+
+
+def test_accounts_requires_token():
+    assert client.get("/api/audit/accounts").status_code == 401
+    assert (
+        client.get("/api/audit/accounts", headers={"X-API-Token": "wrong"}).status_code == 401
+    )
+
+
+def test_accounts_ok():
+    r = client.get("/api/audit/accounts?inactive_days=90", headers=HEADERS)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["success"] is True
+    assert body["tool_name"] == "account_audit"
+    assert body["data"]["total_accounts"] >= 5
+    assert body["timestamp"]
+
+
+def test_privileged_ok():
+    r = client.get("/api/audit/privileged?severity=High", headers=HEADERS)
+    assert r.status_code == 200
+    data = r.json()["data"]
+    assert data["total_privileged_risks"] >= 1
+    for a in data["accounts"]:
+        assert a["severity"] == "High"
+
+
+def test_security_logs_ok():
+    r = client.get("/api/audit/security-logs?event_id=4625", headers=HEADERS)
+    assert r.status_code == 200
+    data = r.json()["data"]
+    assert data["event_summary"].get("4625", 0) >= 5
+    assert data["suspicious_sources"]
+
+
+def test_linux_log_ok():
+    r = client.post("/api/analyze/linux-log", json={}, headers=HEADERS)
+    assert r.status_code == 200
+    data = r.json()["data"]
+    assert data["ssh_failed_total"] >= 5
+    assert data["suspicious_sources"]
+
+
+def test_invalid_param_returns_422():
+    r = client.get("/api/audit/accounts?inactive_days=abc", headers=HEADERS)
+    assert r.status_code == 422
+    r = client.get("/api/audit/security-logs?event_id=9999", headers=HEADERS)
+    assert r.status_code == 422

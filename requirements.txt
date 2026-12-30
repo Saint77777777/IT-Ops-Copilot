@@ -1,11 +1,14 @@
 # IT Ops Copilot — Python 依赖清单
-# 说明：第 1 周无需安装任何依赖（Dify 部署使用 Docker）。
-# 第 2 周开始按需安装：pip install -r requirements.txt
+# 安装: pip install -r requirements.txt
 # 版本策略：只锁下限，安装时以官方兼容版本为准（说明书 4.1）。
 
+# ---- 运行依赖（第 2 周）----
 fastapi>=0.115
 uvicorn[standard]>=0.32
 pydantic>=2.9
 httpx>=0.27
 jinja2>=3.1
 python-multipart>=0.0.12
+
+# ---- 测试（第 2 周）----
+pytest>=8.3
