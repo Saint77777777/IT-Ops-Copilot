@@ -49,11 +49,11 @@ def query_prometheus(promql: str, prometheus_url: str = PROMETHEUS_URL) -> list[
     return d.get("data", {}).get("result", [])
 
 
-def query_range_prometheus(promql: str, start: str, end: str, step: str = "5m",
+def query_range_prometheus(promql: str, start: datetime, end: datetime, step: str = "5m",
                            prometheus_url: str = PROMETHEUS_URL) -> list[dict[str, Any]]:
-    """执行 PromQL 范围查询，返回时间序列。"""
+    """执行 PromQL 范围查询（start/end 为 datetime，转 unix 时间戳），返回时间序列。"""
     url = prometheus_url + "/api/v1/query_range?" + urllib.parse.urlencode(
-        {"query": promql, "start": start, "end": end, "step": step}
+        {"query": promql, "start": int(start.timestamp()), "end": int(end.timestamp()), "step": step}
     )
     req = urllib.request.Request(url, headers={"User-Agent": "itops-copilot/2.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
@@ -106,8 +106,8 @@ def get_metrics(metrics: str = "all", hours: int = 0, prometheus_url: str = PROM
         for name in names:
             series = query_range_prometheus(
                 METRIC_QUERIES[name],
-                start.strftime("%Y-%m-%dT%H:%M:%S"),
-                end.strftime("%Y-%m-%dT%H:%M:%S"),
+                start,
+                end,
                 step="10m",
                 prometheus_url=prometheus_url,
             )
