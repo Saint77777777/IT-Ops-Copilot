@@ -1,0 +1,55 @@
+{
+  "description": "模拟告警记录（V2.0）——标签与注释结构对齐 Prometheus Alertmanager 格式。所有数据为模拟数据，时间戳固定，不代表真实发生过的告警。",
+  "thresholds": {
+    "disk_usage_percent": 85,
+    "cpu_usage_percent": 80,
+    "memory_usage_percent": 90
+  },
+  "alerts": [
+    {
+      "id": "alert-001",
+      "starts_at": "2026-12-31 09:50:00",
+      "status": "firing",
+      "labels": {
+        "alertname": "HostDiskUsageHigh",
+        "severity": "warning",
+        "instance": "lab-pc01",
+        "device": "/dev/sda2",
+        "mountpoint": "/"
+      },
+      "annotations": {
+        "summary": "根分区磁盘使用率超过 85%",
+        "description": "根分区（/）使用率 91.2%，超过阈值 85%，可能很快写满"
+      }
+    },
+    {
+      "id": "alert-002",
+      "starts_at": "2026-12-31 09:52:00",
+      "status": "firing",
+      "labels": {
+        "alertname": "HostCpuLoadHigh",
+        "severity": "critical",
+        "instance": "lab-pc01"
+      },
+      "annotations": {
+        "summary": "CPU 负载持续过高",
+        "description": "load1 = 4.2，超过 CPU 核数，持续 15 分钟"
+      }
+    },
+    {
+      "id": "alert-003",
+      "starts_at": "2026-12-30 22:10:00",
+      "ends_at": "2026-12-30 23:05:00",
+      "status": "resolved",
+      "labels": {
+        "alertname": "HostMemoryUsageHigh",
+        "severity": "warning",
+        "instance": "lab-pc01"
+      },
+      "annotations": {
+        "summary": "内存使用率超过 90%",
+        "description": "内存使用率 92.4%，超过阈值 90%；后由运维清理缓存恢复"
+      }
+    }
+  ]
+}

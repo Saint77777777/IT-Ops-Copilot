@@ -88,6 +88,51 @@ class SecurityEventData(BaseModel):
     events: list[dict]
 
 
+class MetricItem(BaseModel):
+    label: str
+    value: float | None = None
+    unit: str = ""
+
+
+class MonitoringData(BaseModel):
+    data_source: str
+    metrics: dict[str, MetricItem]
+    history_hours: int = 0
+    history: dict | None = None
+
+
+class AlertLiveMetric(BaseModel):
+    name: str | None = None
+    value: float | None = None
+    unit: str | None = None
+    threshold: int | None = None
+    status: str
+
+
+class AlertSuggestedSop(BaseModel):
+    doc: str | None = None
+    keywords: str | None = None
+
+
+class AlertItem(BaseModel):
+    id: str
+    starts_at: str | None = None
+    ends_at: str | None = None
+    status: str
+    labels: dict
+    summary: str
+    description: str
+    live_metric: AlertLiveMetric | None = None
+    suggested_sop: AlertSuggestedSop | None = None
+    data_note: str
+
+
+class AlertAnalysisData(BaseModel):
+    data_source: str
+    summary: dict[str, int]
+    alerts: list[AlertItem]
+
+
 class LinuxSourceAnalysisItem(BaseModel):
     """单来源 IP 的 Linux 登录失败时间窗口分析结果。"""
 

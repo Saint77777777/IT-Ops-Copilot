@@ -14,18 +14,22 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from backend.config import TOOL_API_TOKEN
+from backend.config import TOOL_API_TOKEN, PROMETHEUS_URL
 from backend.schemas import (
     AccountAuditData,
+    AlertAnalysisData,
     LinuxLogData,
     LinuxLogRequest,
+    MonitoringData,
     PrivilegedAuditData,
     SecurityEventData,
 )
 from backend.services.audit_log import log_call, read_recent
 from backend.services.report_service import REPORTS_DIR, generate_report
 from backend.tools.account_audit import audit_accounts
+from backend.tools.alert_analysis import analyze_alerts
 from backend.tools.linux_log_analyzer import analyze_linux_log
+from backend.tools.monitoring import get_metrics
 from backend.tools.privileged_audit import audit_privileged
 from backend.tools.security_log import analyze_security_logs
 
@@ -228,4 +232,37 @@ def api_audit_logs(
         request, "audit_log_query",
         {"limit": limit},
         None, read_recent, limit=limit,
+    )
+
+
+@app.get("/api/monitoring/metrics", dependencies=[Depends(require_token)], response_model=dict)
+def api_monitoring_metrics(
+    request: Request,
+    metrics: str = Query("all", max_length=120, description="指标: cpu/memory/disk/load/network/up 或 all"),
+    hours: int = Query(0, ge=0, le=72, description="历史范围（小时），0=仅当前值"),
+):
+    """查询主机实时监控指标（Prometheus + Node Exporter）。
+
+    metrics=all 返回 CPU/内存/磁盘/负载/网络/在线状态；
+    hours>0 时附带历史时间序列（每 10 分钟一个点）。
+    """
+    return run_tool(
+        request, "monitoring_tool",
+        {"metrics": metrics, "hours": hours},
+        MonitoringData, get_metrics, metrics=metrics, hours=hours,
+        prometheus_url=PROMETHEUS_URL,
+    )
+
+
+@app.get("/api/monitoring/alerts", dependencies=[Depends(require_token)], response_model=dict)
+def api_monitoring_alerts(request: Request):
+    """告警分析：读取模拟告警记录，关联实时指标，给出当前状态与建议 SOP。
+
+    告警记录为模拟数据（data/sample_alerts.json，非真实告警）；
+    live_metric 为 Prometheus 实时查询结果；suggested_sop 供 Agent 检索知识库。
+    """
+    return run_tool(
+        request, "alert_analysis_tool",
+        {},
+        AlertAnalysisData, analyze_alerts, prometheus_url=PROMETHEUS_URL,
     )

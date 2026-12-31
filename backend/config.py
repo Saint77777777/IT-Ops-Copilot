@@ -25,3 +25,6 @@ DATA_DIR = Path(os.getenv("DATA_DIR", str(BASE_DIR / "data")))
 
 # Dify 调用工具 API 时必须携带的访问令牌（请求头 X-API-Token）
 TOOL_API_TOKEN = os.getenv("TOOL_API_TOKEN", "")
+
+# Prometheus 地址（V2.0 监控栈，monitoring/docker-compose.yml 映射 9090 端口）
+PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "http://localhost:9090")
