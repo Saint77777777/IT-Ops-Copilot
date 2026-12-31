@@ -116,13 +116,28 @@ curl http://localhost:8000/health
 
 详细排障记录见 [week3-report.md](week3-report.md)。
 
-## 五、知识库部署
+## 五、监控栈部署（V2.0）
+
+Prometheus + Node Exporter + Grafana（采集本机 WSL 指标，供监控/告警工具使用）：
+
+```bash
+cd monitoring
+docker compose up -d
+```
+
+- Prometheus: http://localhost:9090（采集 node-exporter，数据保留 3 天）
+- Node Exporter: http://localhost:9100/metrics（pid=host 挂载宿主 /proc /sys）
+- Grafana: http://localhost:3000（admin/admin，自动装配 Prometheus 数据源与「IT Ops - 主机监控」看板）
+
+验证：`curl http://localhost:9090/api/v1/targets` 中 node-exporter 应为 up。
+
+## 六、知识库部署
 
 1. Dify 控制台 → 知识库 → 创建（嵌入模型选 Ollama bge-m3）；
 2. 上传 `knowledge_base/` 下全部分类文档；
 3. 检索测试：`python3 scripts/run_rag_tests.py`（需在 Dify 控制台登录态下运行）。
 
-## 六、生产部署注意事项（参考）
+## 七、生产部署注意事项（参考）
 
 以下为个人 Demo 与生产环境的差异，生产部署时必须逐项评估：
 
@@ -135,7 +150,7 @@ curl http://localhost:8000/health
 | 审计 | 本地 JSONL 日志 | 集中日志 + 告警 |
 | Dify SSRF 白名单 | 172.17.0.0/16 | 按实际网段最小化配置 |
 
-## 七、验证清单
+## 八、验证清单
 
 - [ ] `curl http://localhost:8000/health` 返回 ok
 - [ ] `pytest backend/tests/ -q` 全部通过

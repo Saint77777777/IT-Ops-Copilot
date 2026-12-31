@@ -2,6 +2,40 @@
 
 本项目的所有重要变更记录。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [2.0.0] - 2026-12-31
+
+V2.0：AIOps 能力扩展——监控栈 + 监控查询 + 告警分析。
+
+### 新增
+
+- **监控栈**（`monitoring/`）：Prometheus v3.1 + Node Exporter + Grafana 11（docker compose，
+  含数据源/看板自动装配）。Node Exporter 采集本机 WSL 指标（CPU/内存/磁盘/负载/网络/在线状态），
+  Grafana 提供「IT Ops - 主机监控」看板（默认 admin/admin）；
+- **monitoring_tool**（GET /api/monitoring/metrics?metrics=&hours=）：
+  查询实时指标（CPU/内存/磁盘/负载/网络/在线），hours>0 附带历史序列（10 分钟粒度）；
+- **alert_analysis_tool**（GET /api/monitoring/alerts）：
+  读取模拟告警记录（data/sample_alerts.json，Alertmanager 格式，非真实告警），
+  逐条关联 Prometheus 实时指标并判断状态（仍高于阈值/已恢复），
+  给出建议排查的 SOP 文档与关键词；
+- **知识库新增** linux/cpu_load.md（CPU 负载过高排查，19 篇）；
+- **Agent 提示词升级**：监控指标/告警分析流程（先说明模拟数据 → 报告对比 → 检索 SOP → 综合结论）。
+
+### 修改
+
+- `dify/it-ops-tools-openapi.json`：新增 2 个监控接口，已同步 Dify（共 8 个工具）；
+- Agent 应用：8 工具挂载，建议问题加入监控与告警场景。
+
+### 测试
+
+- 自动化测试 **54 项**全部通过（V1.3 的 47 + 新增 7 项监控/告警测试，mock Prometheus）；
+- Agent 端到端：「帮我分析服务器磁盘告警」→ 调用 alert_analysis_tool + monitoring_tool +
+  知识库检索，输出告警-实时对比表格与结论（标注模拟数据）。
+
+### 安全
+
+- 监控查询全部只读；告警记录为模拟数据并明确标注；
+- Grafana 默认凭证仅限本机演示（生产必须修改）。
+
 ## [1.3.0] - 2026-12-30
 
 V1.1—V1.3 一次性完成：核心逻辑修复 + 工程化 + Agent 可靠性升级。

@@ -2,7 +2,7 @@
 
 > 基于 Agent 的企业 IT 智能运维助手 · Dify + FastAPI + RAG · 个人作品集项目
 >
-> ![version](https://img.shields.io/badge/version-1.3.0-blue) ![python](https://img.shields.io/badge/python-3.11%2B-green) ![license](https://img.shields.io/badge/license-MIT-lightgrey) ![tests](https://img.shields.io/badge/tests-47%20passed-success) ![rag](https://img.shields.io/badge/RAG-20%2F20%20PASS-success)
+> ![version](https://img.shields.io/badge/version-2.0.0-blue) ![python](https://img.shields.io/badge/python-3.11%2B-green) ![license](https://img.shields.io/badge/license-MIT-lightgrey) ![tests](https://img.shields.io/badge/tests-54%20passed-success) ![rag](https://img.shields.io/badge/RAG-20%2F20%20PASS-success)
 
 ## 一、项目简介
 
@@ -24,9 +24,11 @@ IT Ops Copilot 是一个面向企业 IT 运维场景的智能助手（AI Agent �
 | 高权限风险 | 高权限组中的风险账号（普通用户进特权组、管理员长期未登录等） |
 | Windows 日志分析 | 4624/4625/4720 等事件统计 + 时间窗口暴力破解检测 + 失败后成功识别 |
 | Linux 日志分析 | SSH 成功/失败、sudo 使用、可疑来源；支持 syslog/ISO 格式、IPv6、跨年 |
-| 知识库 RAG | 18 篇 IT SOP（Windows/Linux/网络/ITSM/AI 平台），命中测试 20/20 |
+| 知识库 RAG | 19 篇 IT SOP（Windows/Linux/网络/ITSM/AI 平台），命中测试 20/20 |
 | 运维报告 | 聚合四类审计数据，HTML 报告浏览器直接查看 |
 | 调用审计 | 每次工具调用记录时间/耗时/状态，可追溯（参数不落盘） |
+| **服务器监控** | Prometheus + Node Exporter + Grafana 采集本机指标（CPU/内存/磁盘/负载/网络） |
+| **告警分析** | 模拟告警记录关联实时指标，自动检索对应 SOP 给出排查建议 |
 
 ## 三、演示
 
@@ -50,6 +52,10 @@ IT Ops Copilot 是一个面向企业 IT 运维场景的智能助手（AI Agent �
 
 ![Swagger](screenshots/swagger-ui.png)
 
+**Grafana 监控看板**（V2.0）：
+
+![Grafana](screenshots/grafana-dashboard.png)
+
 | 演示问题 | Agent 行为 |
 |---|---|
 | 哪些账号长期未登录？ | 调用账号审计工具，汇总未登录清单与风险 |
@@ -64,11 +70,13 @@ IT Ops Copilot 是一个面向企业 IT 运维场景的智能助手（AI Agent �
 flowchart LR
     U[用户/运维人员] -->|自然语言| W[Dify Web UI]
     W --> A[Dify Agent<br/>deepseek-flash + FunctionCall]
-    A -->|RAG 检索| KB[(知识库<br/>18 篇 IT SOP<br/>bge-m3 向量)]
-    A -->|HTTP + X-API-Token| F[FastAPI 工具层<br/>6 个只读接口]
+    A -->|RAG 检索| KB[(知识库<br/>19 篇 IT SOP<br/>bge-m3 向量)]
+    A -->|HTTP + X-API-Token| F[FastAPI 工具层<br/>8 个只读接口]
     F -->|CSV 适配层| D[(IT-Audit-Toolkit<br/>模拟数据)]
+    F -->|PromQL 查询| P[(Prometheus<br/>+ Node Exporter)]
     F -->|报告落盘| R[reports/ HTML/JSON]
     O[Ollama bge-m3] -.->|Embedding| KB
+    G[Grafana 看板] -.->|数据源| P
 ```
 
 详见 [docs/architecture.md](docs/architecture.md)。
@@ -95,6 +103,8 @@ flowchart LR
 | analyze_linux_log | POST /api/analyze/linux-log | Linux 认证日志分析 |
 | generate_report | POST /api/report/generate | 综合巡检报告生成 |
 | audit_log_query | GET /api/audit/logs | 工具调用记录追溯 |
+| monitoring_tool | GET /api/monitoring/metrics | 主机实时监控指标（CPU/内存/磁盘/负载/网络） |
+| alert_analysis_tool | GET /api/monitoring/alerts | 模拟告警 + 实时指标关联 + 建议 SOP |
 
 统一响应格式、X-API-Token 鉴权、Pydantic 参数校验、失败时结构化错误
 （Agent 被要求如实报告失败，不得解释为"无风险"）。
@@ -102,7 +112,7 @@ flowchart LR
 
 ## 七、RAG 知识库说明
 
-18 篇 SOP 按五类组织（`knowledge_base/`）：
+19 篇 SOP 按五类组织（`knowledge_base/`）：
 
 - **windows/**：打印机、账号登录失败、服务启动、DNS
 - **linux/**：SSH 连接、sudo 权限、磁盘空间、systemd、journalctl
@@ -178,6 +188,7 @@ GitHub Actions 在每次 push/PR 时自动运行单元测试
 - V1.0（2026-12-30）：基础功能集成（Dify + 4 工具 + RAG + 报告）
 - V1.1（2026-12-30）：核心逻辑修复（时间窗口检测、时间排序、RAG 优化、报告增强）
 - V1.3（2026-12-30）：Agent 可靠性（失败处理、审计日志、多轮排障、无答案机制）
+- V2.0（2026-12-31）：AIOps（Prometheus/Grafana 监控、监控查询、告警分析）
 
 ## 十六、相关项目
 

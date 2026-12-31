@@ -7,11 +7,14 @@ flowchart LR
     U[用户/运维人员] -->|自然语言| W[Dify Web UI]
     W --> A[Dify Agent<br/>deepseek-flash + FunctionCall]
     A -->|意图识别/任务规划| A
-    A -->|RAG 检索| KB[(知识库<br/>18 篇 IT SOP<br/>bge-m3 向量)]
-    A -->|HTTP + X-API-Token| F[FastAPI 工具层<br/>6 个只读接口]
+    A -->|RAG 检索| KB[(知识库<br/>19 篇 IT SOP<br/>bge-m3 向量)]
+    A -->|HTTP + X-API-Token| F[FastAPI 工具层<br/>8 个只读接口]
     F -->|CSV 适配层| D[(IT-Audit-Toolkit<br/>模拟数据 CSV/日志)]
+    F -->|PromQL 查询| P[(Prometheus<br/>+ Node Exporter)]
     F -->|报告落盘| R[reports/ HTML/JSON]
     O[Ollama bge-m3<br/>172.17.0.1:11434] -.->|Embedding| KB
+    G[Grafana 看板] -.->|数据源| P
+    NE[Node Exporter] -.->|采集| H[WSL 主机指标]
 ```
 
 ## 二、组件说明
