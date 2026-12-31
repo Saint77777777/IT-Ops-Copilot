@@ -30,11 +30,13 @@ IT Ops Copilot 是一个面向企业 IT 运维场景的智能助手（AI Agent �
 
 ## 三、演示
 
-**演示视频**（99 秒，完整走一遍账号审计 / 风险查询 / 多轮排障 / 报告生成 / CI）：
+**演示视频**（99 秒，1080p，完整走一遍账号审计 / 风险查询 / 多轮排障 / 报告生成 / CI）：
 
-<video src="https://raw.githubusercontent.com/Saint77777777/IT-Ops-Copilot/main/screenshots/demo-video.mp4" controls muted width="100%"></video>
+- [▶ 下载演示视频（高清原版 165MB）](https://github.com/Saint77777777/IT-Ops-Copilot/releases/download/v1.3.0/demo-video-full.mp4)
+- [▶ 下载压缩版（4.8MB）](https://raw.githubusercontent.com/Saint77777777/IT-Ops-Copilot/main/screenshots/demo-video.mp4)
 
-[下载高清原版（1080p）](https://github.com/Saint77777777/IT-Ops-Copilot/releases/download/v1.3.0/demo-video-full.mp4)
+> GitHub 的 README 不支持内联播放仓库内视频，点击上方链接下载后播放；
+> 也可在仓库 `screenshots/demo-video.mp4` 文件页在线观看。
 
 **Agent 对话审计**（自然语言 → 调用工具 → 数据汇总）：
 
