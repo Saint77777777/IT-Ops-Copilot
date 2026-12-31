@@ -54,7 +54,18 @@ IT Ops Copilot 是一个面向企业 IT 运维场景的智能助手（AI Agent �
 
 **Grafana 监控看板**（V2.0）：
 
-![Grafana](screenshots/grafana-dashboard.png)
+![Grafana 总览](screenshots/grafana/dashboard-full.png)
+
+CPU / 内存 / 磁盘面板：
+
+<p>
+<img src="screenshots/grafana/panel-cpu.png" width="32%">
+<img src="screenshots/grafana/panel-memory.png" width="32%">
+<img src="screenshots/grafana/panel-disk.png" width="32%">
+</p>
+
+更多：[网络流量](screenshots/grafana/panel-network.png) · [主机在线状态](screenshots/grafana/panel-status.png)
+· 看板地址：http://localhost:3000/d/itops-node/（admin/admin）
 
 | 演示问题 | Agent 行为 |
 |---|---|
