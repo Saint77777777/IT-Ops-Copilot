@@ -30,6 +30,11 @@ IT Ops Copilot 是一个面向企业 IT 运维场景的智能助手（AI Agent �
 
 ## 三、演示
 
+**演示视频**（99 秒，完整走一遍账号审计 / 风险查询 / 多轮排障 / 报告生成 / CI）：
+
+[下载演示视频](https://github.com/Saint77777777/IT-Ops-Copilot/releases/download/v1.3.0/demo-video-full.mp4)
+· [仓库内压缩版](screenshots/demo-video.mp4)
+
 **Agent 对话审计**（自然语言 → 调用工具 → 数据汇总）：
 
 ![Agent 对话审计](screenshots/dify-chat.png)
