@@ -36,7 +36,7 @@ from backend.tools.security_log import analyze_security_logs
 app = FastAPI(
     title="IT Ops Copilot Tool API",
     description="企业 IT 智能运维助手——只读工具接口（供 Dify Agent 调用）",
-    version="0.3.0",
+    version="2.0.0",
 )
 
 # 报告静态访问：http://localhost:8000/reports/html/report_xxx.html
@@ -135,7 +135,7 @@ def require_token(x_api_token: str = Header(default="", alias="X-API-Token")) ->
 @app.get("/health")
 def health():
     """健康检查（无需鉴权，供 Dify 连通性测试）。"""
-    return {"status": "ok", "service": "it-ops-copilot-tool-api", "version": "0.3.0"}
+    return {"status": "ok", "service": "it-ops-copilot-tool-api", "version": "2.0.0"}
 
 
 @app.get("/api/audit/accounts", dependencies=[Depends(require_token)], response_model=dict)
