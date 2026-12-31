@@ -9,6 +9,7 @@
 import json
 import urllib.parse
 import urllib.request
+from datetime import datetime, timedelta
 from typing import Any
 
 from backend.config import BASE_DIR
@@ -98,8 +99,6 @@ def get_metrics(metrics: str = "all", hours: int = 0, prometheus_url: str = PROM
 
     history = None
     if hours > 0:
-        from datetime import datetime, timedelta
-
         end = datetime.now()
         start = end - timedelta(hours=hours)
         history = {}
