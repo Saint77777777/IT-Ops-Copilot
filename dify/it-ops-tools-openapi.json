@@ -200,6 +200,43 @@
           "200": {"description": "最近的调用记录列表"}
         }
       }
+    },
+    "/api/monitoring/metrics": {
+      "get": {
+        "operationId": "monitoring_tool",
+        "summary": "查询主机实时监控指标（CPU/内存/磁盘/负载/网络）",
+        "description": "从 Prometheus + Node Exporter 查询本机 WSL 实时指标。metrics=all 返回全部指标；hours>0 时附带历史时间序列（每 10 分钟一个点）。用于回答『服务器现在 CPU/内存/磁盘怎么样』『最近一小时负载变化』。",
+        "parameters": [
+          {
+            "name": "metrics",
+            "in": "query",
+            "required": false,
+            "description": "指标：cpu/memory/disk/load/network_receive/network_transmit/up 或 all",
+            "schema": {"type": "string", "default": "all"}
+          },
+          {
+            "name": "hours",
+            "in": "query",
+            "required": false,
+            "description": "历史范围（小时），0=仅当前值",
+            "schema": {"type": "integer", "default": 0, "minimum": 0, "maximum": 72}
+          }
+        ],
+        "responses": {
+          "200": {"description": "监控指标当前值与可选历史序列"}
+        }
+      }
+    },
+    "/api/monitoring/alerts": {
+      "get": {
+        "operationId": "alert_analysis_tool",
+        "summary": "告警分析：模拟告警记录 + 实时指标关联 + 建议 SOP",
+        "description": "读取模拟告警记录（Alertmanager 格式，标注为模拟数据），对每条告警关联 Prometheus 实时指标并判断当前状态（仍高于阈值/已恢复），给出建议排查的 SOP 文档与关键词（供 Agent 检索知识库完成最终分析）。用于回答『帮我分析服务器磁盘告警』『现在有什么告警』。",
+        "parameters": [],
+        "responses": {
+          "200": {"description": "告警列表（含实时关联与建议 SOP）"}
+        }
+      }
     }
   }
 }
